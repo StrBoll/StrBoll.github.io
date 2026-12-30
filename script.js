@@ -1,9 +1,10 @@
 // Each skill lists the places it was used. Edit here to add or change a skill.
 {
-  const ge = 'GE Appliances', icode = 'iCode', knead = 'Knead Investing', tbmh = 'Tampa Bay Mental Health',
-    mil = 'UF Machine Intelligence Laboratory', research = 'AI investment research automation',
-    claims = 'claims lifecycle tracker', atlas = 'Atlas', derm = 'OpenDermatology',
-    chain = 'Blockchain voting', guy = 'El Indio chatbot';
+  const ge = ['GE Appliances', 'ge'], icode = ['iCode', 'icode'], knead = ['Knead Investing', 'knead'],
+    tbmh = ['Tampa Bay Mental Health', 'tbmh'], mil = ['UF Machine Intelligence Laboratory', 'mil'],
+    research = ['AI investment research automation', 'research'], claims = ['Claims lifecycle tracker', 'claims'],
+    atlas = ['Atlas', 'atlas'], derm = ['OpenDermatology', 'derm'], chain = ['Blockchain voting', 'chain'],
+    guy = ['El Indio chatbot', 'guy'];
   const skills = {
     Languages: {
       Python: [research, atlas, derm, guy], SQL: [tbmh, claims, derm, chain], 'C#': [tbmh, claims],
@@ -22,7 +23,6 @@
       TensorFlow: [guy], YOLO: [mil], OpenCV: [derm], ROS: [mil]
     }
   };
-  const list = new Intl.ListFormat('en', { type: 'conjunction' });
   const out = document.getElementById('used'), box = document.getElementById('skillset');
   for (const [group, items] of Object.entries(skills)) {
     const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
@@ -35,7 +35,12 @@
       b.onclick = () => {
         box.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', 'false');
         b.setAttribute('aria-pressed', 'true');
-        out.textContent = `${skill}: ${list.format(places)}.`;
+        out.replaceChildren(`${skill}: `, ...places.flatMap(([name, id], i) => {
+          const link = document.createElement('a');
+          link.href = '#' + id;
+          link.textContent = name;
+          return i ? [', ', link] : [link];
+        }));
       };
       dd.append(b);
     }

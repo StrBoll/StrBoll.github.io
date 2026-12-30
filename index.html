@@ -18,12 +18,23 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
+<script>
+// Picks the sky from the current time in Tampa before the page is drawn.
+{
+  const h = +new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: 'America/New_York' }).format(new Date());
+  const e = document.documentElement;
+  e.dataset.sky = h < 6 || h >= 20 ? 'night' : h < 9 ? 'dawn' : h < 17 ? 'day' : 'dusk';
+  e.classList.add('js');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) e.classList.add('still');
+}
+</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Phillip Boll","url":"https://strboll.github.io/","jobTitle":"Software Engineer","email":"mailto:phillipboll107@gmail.com","image":"https://strboll.github.io/phillip-boll.jpg","alumniOf":{"@type":"CollegeOrUniversity","name":"University of Florida"},"sameAs":["https://github.com/StrBoll","https://www.linkedin.com/in/phillipboll/"]}
 </script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<canvas id="water" aria-hidden="true"></canvas>
 
 <header class="hero">
   <nav class="wrap" aria-label="Main">
@@ -35,6 +46,7 @@
       <a href="#education">Education</a>
       <a href="#contact">Contact</a>
     </div>
+    <button type="button" id="motion">Pause motion</button>
   </nav>
 
   <div class="wrap intro">
@@ -51,35 +63,39 @@
     <img src="phillip-boll.jpg" width="720" height="720" alt="Phillip Boll in a navy blazer and white shirt">
   </div>
 
-  <div class="sea" aria-hidden="true">
-    <svg class="far" viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0 30C180 12 300 44 500 28S860 10 1040 28s260 16 400 0V60H0Z" fill="#6fb3b8"/></svg>
+  <svg class="stars" aria-hidden="true"></svg>
+  <div class="sea">
+    <button type="button" id="sun"><span id="clock">Time in Tampa</span><i></i></button>
+    <svg class="far" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34C180 16 300 48 500 32S860 14 1040 32s260 16 400 0V90H0Z"/></svg>
+    <svg class="leap" viewBox="0 0 120 50" aria-hidden="true"><path d="M8 26Q34 4 84 20L112 6Q104 25 113 44L84 31Q36 46 8 26Z" fill="#dfeeee"/><path d="M8 26Q34 4 84 20L112 6Q106 20 106 25 50 18 8 26Z" fill="#5c8f9c"/><circle cx="24" cy="22" r="2.6" fill="#0c2b36"/></svg>
     <div class="wrap">
-      <svg class="boat" viewBox="0 0 330 190">
-        <path d="M12 190V34" stroke="#0c2b36" stroke-width="1.5" fill="none"/>
-        <path d="M12 34Q60 38 146 96" stroke="#0c2b36" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <svg class="boat" aria-hidden="true" viewBox="0 0 330 190">
+        <path class="drop" d="M12 190V34" stroke="var(--rod)" stroke-width="1.5" fill="none"/>
+        <path d="M12 34Q60 38 146 96" stroke="var(--rod)" stroke-width="3" fill="none" stroke-linecap="round"/>
         <!-- angler -->
         <path d="M172 128c-4-26 0-44 14-46 15-1 21 16 20 46Z" fill="#ff7a4d"/>
         <path d="M190 128c5-15 4-34-2-45 14 1 19 17 18 45Z" fill="#d95a31"/>
         <path d="M182 92Q164 106 146 97" stroke="#ff7a4d" stroke-width="9" fill="none" stroke-linecap="round"/>
         <circle cx="185" cy="69" r="11" fill="#c98f6c"/>
-        <path d="M172 67q2-14 14-14t12 13Z" fill="#0c2b36"/><path d="M174 67h-11" stroke="#0c2b36" stroke-width="4" stroke-linecap="round"/>
+        <path d="M172 67q2-14 14-14t12 13Z" fill="var(--cap)"/><path d="M174 67h-11" stroke="var(--rod)" stroke-width="4" stroke-linecap="round"/>
         <!-- skiff -->
-        <path d="M296 102h16v34h-12Z" fill="#0c2b36"/>
+        <path d="M296 102h16v34h-12Z" fill="var(--cap)"/>
         <path d="M104 122Q200 134 304 122L292 164H146Q118 156 104 122Z" fill="#f7fbfb"/>
         <path d="M112 140Q200 150 299 140L292 164H146Q124 158 112 140Z" fill="#a9ccd0"/>
-        <path d="M104 122Q200 134 304 122" stroke="#0c2b36" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M104 122Q200 134 304 122" stroke="var(--rod)" stroke-width="4" fill="none" stroke-linecap="round"/>
       </svg>
     </div>
-    <svg class="near" viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0 26C160 44 320 8 520 22s300 26 480 8 280-14 440 4V60H0Z" fill="#0f5a66"/></svg>
+    <svg class="near" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26C160 44 320 8 520 22s300 26 480 8 280-14 440 4V70H0Z" fill="#0f5a66"/></svg>
   </div>
 </header>
 
 <main id="main">
 <section class="d1" id="experience">
   <div class="wrap line">
+    <svg id="rig" aria-hidden="true"><defs><linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-86" y2="-84"><stop stop-color="var(--rod)"/><stop offset="1" stop-color="#e9f6f6"/></linearGradient></defs><path id="cord" fill="none" stroke="url(#lg)" stroke-width="1.6"/><g id="lure"><path d="M0-13C8-6 8 8 0 17-8 8-8-6 0-13Z" fill="#ff7a4d"/><path d="M0-13C8-6 8 8 0 17Z" fill="#fff"/><circle cy="-4" r="2.4" fill="#06212b"/><path d="M0 17v9a6 6 0 0 1-12 0" fill="none" stroke="#e9f6f6" stroke-width="2" stroke-linecap="round"/></g></svg>
     <h2>Experience</h2>
 
-    <article>
+    <article id="ge">
       <div class="who"><h3>GE Appliances</h3><p>Cloud Engineer Intern<br>Louisville, KY<br>Aug 2025 to Dec 2025</p></div>
       <div class="what">
         <p>Built the cloud side of GE’s connected kitchen. My Java and Spring Boot work integrated 10+ API endpoints and helped secure partnerships with Instacart and Taste of Home. It includes Scan-to-List, which lets people scan a barcode at the fridge and add the item to a shared shopping list. The software now runs in GE smart refrigerators you can buy.</p>
@@ -88,7 +104,7 @@
       <p class="fig"><b>70+</b> repositories migrated in 11+ weeks, across dozens of AWS services</p>
     </article>
 
-    <article>
+    <article id="icode">
       <div class="who"><h3>iCode School</h3><p>Software Development Instructor<br>Westchase, FL<br>Mar 2025 to present</p></div>
       <div class="what">
         <p>I teach Java and Lua through projects students care about, such as Minecraft and Roblox games. Most students return for a second course, and more than 10% take four or more classes in a row.</p>
@@ -96,7 +112,7 @@
       <p class="fig"><b>150+</b> students taught</p>
     </article>
 
-    <article>
+    <article id="knead">
       <div class="who"><h3>Knead Investing</h3><p>Co-founder and CTO<br>Naples, FL<br>Sep 2024 to Feb 2026</p></div>
       <div class="what">
         <p>Led a 6-person cross-functional team building BlueJai, a platform for investment research, backtesting and trade simulation. I built React interfaces and Node.js services for research, trading and authentication.</p>
@@ -105,7 +121,7 @@
       <p class="fig"><b>20+</b> APIs integrated</p>
     </article>
 
-    <article>
+    <article id="tbmh">
       <div class="who"><h3>Tampa Bay Mental Health</h3><p>Software Engineer Intern<br>Tampa, FL<br>Apr 2024 to Jul 2024</p></div>
       <div class="what">
         <p>Redesigned how a mental health practice takes on and schedules clients, using React, C#/.NET and SQL. I also moved confidential patient records to AWS database services while maintaining data integrity and access controls.</p>
@@ -113,10 +129,11 @@
       <p class="fig"><b>28</b> new clients in 2026 through the intake system</p>
     </article>
 
-    <article>
+    <article id="mil">
       <div class="who"><h3>UF Machine Intelligence Laboratory</h3><p>Research Intern<br>Gainesville, FL<br>Sep 2022 to Aug 2024</p></div>
       <div class="what">
         <p>Automated the classification of 900+ underwater images for a ROS-based autonomous submarine, using YOLO and C++. Work that took over a week, including verification, now takes under a day.</p>
+        <p class="hint">Point at the fish swimming behind this page and you’ll see the same idea at work. Click one to catch it.</p>
       </div>
       <p class="fig"><b>85%</b> less processing time</p>
     </article>
@@ -127,17 +144,18 @@
   <div class="wrap">
     <h2>Projects</h2>
     <div class="lead">
-      <article>
+      <article id="research">
         <h3>AI investment research automation</h3>
         <p class="meta">Paid client project, Oct to Nov 2026</p>
         <p>A pipeline that screens stocks and reads market sentiment for a client every day. It pulls from 4+ financial data sources over MCP and REST, calls them in parallel, and validates the results with Pydantic. Each run covers 50+ equities.</p>
+        <div class="scan" aria-hidden="true"></div>
         <div class="bars" role="img" aria-label="Daily research time fell from over 3 hours to under 1 hour">
           <div><span>Before</span><i style="width:100%"></i><span>over 3 hours a day</span></div>
           <div><span>After</span><i class="hot" style="width:33%"></i><span>under 1 hour</span></div>
         </div>
         <p class="tech">Python, n8n, Claude API, MCP, Pydantic</p>
       </article>
-      <article>
+      <article id="claims">
         <h3>Claims lifecycle tracker</h3>
         <p class="meta">Tampa Bay Mental Health, Apr to Jul 2024</p>
         <p>Tracks insurance claims and manages denials through 13 REST endpoints. Follow-ups run in the background through AWS SQS and .NET services, and JWT roles control who can see what.</p>
@@ -145,26 +163,37 @@
         <p class="tech">React, TypeScript, ASP.NET Core, PostgreSQL, AWS SQS, Docker</p>
       </article>
     </div>
+    <article class="demo" id="chain">
+      <div>
+        <h3>Blockchain voting</h3>
+        <p class="meta">Solo project, 2024</p>
+        <p>A voting ledger written from scratch in C++. Eight threads race to mine each SHA-256 block, and a terminal-style web app casts and lists votes.</p>
+        <p class="tech">C++, OpenSSL, Drogon, PostgreSQL, React</p>
+      </div>
+      <div class="mine">
+        <p id="minelabel">Best fish in Tampa Bay? Vote, and your browser will mine a real block.</p>
+        <div class="votes" role="group" aria-labelledby="minelabel">
+          <button type="button">Snook</button><button type="button">Tarpon</button><button type="button">Redfish</button>
+        </div>
+        <div class="lanes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p id="mined" aria-live="polite">Each block needs a hash that starts with four zeros.</p>
+        <ol id="blocks"></ol>
+      </div>
+    </article>
     <div class="grid">
-      <article>
+      <article id="atlas">
         <h3><a href="https://github.com/StrBoll/IBM-Hackathon">Atlas</a></h3>
         <p class="meta">IBM Hackathon winner, UF x AI Days 2024</p>
         <p>Predicts how hospital demand shifts in the weeks after a hurricane, and maps storm forecasts beside it, so resources can go where they’re needed. Built by a team of four.</p>
         <p class="tech">PyTorch, FastAPI, React, IBM watsonx</p>
       </article>
-      <article>
+      <article id="derm">
         <h3><a href="https://github.com/StrBoll/OpenDermatology">OpenDermatology</a></h3>
         <p class="meta">Team project, 2024</p>
         <p>Upload a photo of a skin lesion and a trained model sorts it into one of seven types. A C++ service prepares and stores the images.</p>
         <p class="tech">C++, OpenCV, Python, ONNX, React, PostgreSQL</p>
       </article>
-      <article>
-        <h3>Blockchain voting</h3>
-        <p class="meta">Solo project, 2024</p>
-        <p>A voting ledger written from scratch in C++. Eight threads race to mine each SHA-256 block, and a terminal-style web app casts and lists votes.</p>
-        <p class="tech">C++, OpenSSL, Drogon, PostgreSQL, React</p>
-      </article>
-      <article>
+      <article id="guy">
         <h3><a href="https://github.com/StrBoll/El_Indio_NLP">Guy, the El Indio chatbot</a></h3>
         <p class="meta">Solo project, 2023</p>
         <p>Answers questions about the hours, locations and menu of a favorite Gainesville Mexican restaurant, using a small neural network I trained.</p>
@@ -208,7 +237,7 @@
 <footer class="d5" id="contact">
   <div class="wrap">
     <h2>Let’s talk.</h2>
-    <p>Email is the best way to reach me. If you’d rather talk fishing around Tampa Bay, that works too.</p>
+    <p><span id="catch"></span>Email is the best way to reach me. If you’d rather talk fishing around Tampa Bay, that works too.</p>
     <p class="mail"><a href="mailto:phillipboll107@gmail.com">phillipboll107@gmail.com</a></p>
     <p class="actions">
       <a class="btn" href="Phillip-Boll-Resume.pdf">Resume (PDF)</a>
@@ -226,6 +255,8 @@
     <circle cx="374" cy="108" r="11" fill="#06212b"/>
   </svg>
 </footer>
+<div id="gauge" aria-hidden="true"><b>0 ft</b><i><s></s></i></div>
 <script src="script.js"></script>
+<script src="water.js"></script>
 </body>
 </html>
