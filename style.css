@@ -1,0 +1,107 @@
+:root{color-scheme:only light;--ink:#0c2b36;--hot:#ff7a4d;--foam:#e9f6f6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#06212b;color:var(--foam);font:17px/1.6 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1160px;margin:auto;padding-inline:max(20px,env(safe-area-inset-left))}
+a{color:inherit;text-underline-offset:.2em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--hot);outline-offset:3px;border-radius:4px}
+h1,h2,h3,p,ul,dl,dd{margin:0}
+h1{font-size:clamp(36px,5.2vw,60px);line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
+h2{font-size:clamp(32px,4vw,46px);line-height:1.1;letter-spacing:-.02em;margin-bottom:36px}
+h3{font-size:22px;line-height:1.25}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:#fff;color:var(--ink);padding:10px;z-index:9}
+
+.hero{position:relative;display:flex;flex-direction:column;min-height:min(100svh,860px);color:var(--ink);background:linear-gradient(#a9d6dc,#e4f3f1 78%);overflow:hidden}
+nav.wrap{margin-block:0}
+nav{width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 24px;padding-block:14px}
+nav a{display:inline-block;padding:10px 0;text-decoration:none;font-weight:500}
+nav a:hover{text-decoration:underline}
+.name{font-weight:700;font-size:19px}
+.links{display:flex;flex-wrap:wrap;column-gap:26px}
+.intro{width:100%;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center;padding-block:clamp(20px,4vh,52px) 24px}
+.intro p{font-size:19px;max-width:36em;margin-top:22px}
+.intro img{display:block;width:100%;max-width:350px;height:auto;aspect-ratio:1;border-radius:50%;justify-self:end;box-shadow:0 0 0 18px #ffffff66,0 0 0 44px #ffffff38}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border:1.5px solid currentColor;border-radius:8px;font-size:16px;font-weight:500;text-decoration:none}
+.btn:hover{background:#ffffff40}
+.solid{background:var(--ink);color:#fff;border-color:var(--ink)}.solid:hover{background:#164555}
+.sea{position:relative;margin-top:auto;height:210px}
+.sea>svg{position:absolute;left:0;width:100%;height:60px;display:block}
+.sea>.far{bottom:0;height:86px}.near{bottom:-1px}
+.sea .wrap{position:relative;height:100%}
+.boat{position:absolute;left:20px;bottom:0;width:330px;height:190px}
+
+section,footer{padding-block:clamp(64px,8vw,112px)}
+.d1{background:linear-gradient(#0f5a66,#0d4d59);padding-top:56px}
+.d2{background:#0b4350}.d3{background:#093642}.d4{background:#082b36}.d5{background:#06212b}
+
+/* The line starts at the rod tip (12px into the boat drawing) and ends in a hook. */
+.line{position:relative}
+.line::before{content:"";position:absolute;left:31.5px;top:-104px;bottom:0;width:1.5px;background:var(--foam);opacity:.75}
+.line::after{content:"";position:absolute;left:16px;bottom:-16px;width:17px;height:18px;border:2px solid var(--foam);border-top:0;border-radius:0 0 10px 10px}
+.line>*{margin-left:64px}
+.line article{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,2fr) minmax(0,1fr);gap:12px 40px;padding-block:34px}
+.line article::before{content:"";position:absolute;left:-60px;top:39px;width:18px;height:18px;border-radius:50%;background:linear-gradient(var(--hot) 50%,#fff 50%);box-shadow:0 0 0 4px #0e5460}
+.who p{margin-top:6px;font-size:16px;color:#bfe0e2}
+.what p+p{margin-top:12px}
+.fig{font-size:16px;line-height:1.4}
+.fig b{display:block;font-size:46px;line-height:1;letter-spacing:-.03em;margin-bottom:8px;color:#ff9a75}
+
+.lead{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px}
+.lead article{background:#e4f3f1;color:var(--ink);padding:clamp(24px,3vw,40px);border-radius:14px;display:flex;flex-direction:column;gap:14px}
+.lead h3{font-size:27px}
+.lead .tech{margin-top:auto;padding-top:10px}
+.meta{font-size:15px;opacity:.82}
+.tech{font-size:15px;font-weight:500}
+.bars{display:grid;gap:8px;font-size:15px;margin-block:6px}
+.bars div{display:grid;grid-template-columns:52px minmax(0,1fr) 138px;align-items:center;gap:10px}
+.bars i{height:18px;background:#0f5a66;border-radius:3px}.bars .hot{background:var(--hot)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 56px;margin-top:60px}
+.grid article{display:grid;gap:8px;align-content:start}
+.grid .tech{color:#bfe0e2}
+
+#used{min-height:3.2em;font-size:19px;max-width:44em}
+dl{display:grid;gap:22px}
+dl div{display:grid;grid-template-columns:180px minmax(0,1fr);gap:10px 24px;align-items:baseline}
+dt{font-weight:700}
+dd{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:16px;color:inherit;background:#0f4c5a;border:0;border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{background:#176474}
+button[aria-pressed=true]{background:var(--hot);color:#06212b;font-weight:500}
+
+.edu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 72px}
+.edu h3+*{margin-top:8px}.edu .fig{margin-top:26px}
+.edu ul{padding-left:1.1em}.edu ul,.edu>div:last-child p{margin-bottom:30px}
+
+.d5{position:relative;overflow:hidden}
+.d5 .wrap{position:relative;z-index:1}
+.d5 h2{margin-bottom:14px}
+.d5 p{max-width:34em}
+.d5 .mail{max-width:none;font-size:clamp(17px,5.4vw,36px);font-weight:700;margin-top:26px;overflow-wrap:anywhere}
+.d5 .btn:hover{background:#ffffff1c}
+.fish{position:absolute;right:max(-40px,calc(50vw - 640px));top:50%;translate:0 -50%;width:min(38vw,460px)}
+
+@media(min-width:761px){.edu>div:last-child{padding-top:10px}}
+@media(max-width:900px){
+  .line article{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+  .line .fig{grid-column:2}
+}
+@media(max-width:760px){
+  .links{column-gap:14px;font-size:14.5px}
+  .hero{min-height:0}
+  .intro{grid-template-columns:minmax(0,1fr);gap:34px}
+  .intro img{grid-row:1;justify-self:start;width:150px;margin:14px;box-shadow:0 0 0 9px #ffffff66,0 0 0 20px #ffffff38}
+  .intro p{font-size:17px}
+  .sea{height:180px}
+  .boat{width:273.6px;height:157.5px}
+  .line::before{left:29.2px}.line::after{left:14px}
+  .line>*{margin-left:38px}
+  .line article{grid-template-columns:minmax(0,1fr);gap:14px}
+  .line .fig{grid-column:1}
+  .line article::before{left:-37px}
+  .lead,.grid,.edu,dl div{grid-template-columns:minmax(0,1fr)}
+  .bars div{grid-template-columns:52px minmax(0,1fr)}.bars span:last-child{grid-column:2}
+  .d5{padding-bottom:210px}
+  .fish{top:auto;bottom:24px;translate:none;right:-20px;width:300px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
