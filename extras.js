@@ -64,6 +64,20 @@
     };
   });
 
+  /* ---------- Client website preview ---------- */
+  const lap = $('#lap');
+  document.querySelectorAll('.pages button').forEach(b => {
+    b.onclick = async () => {
+      document.querySelectorAll('.pages button').forEach(o => o.setAttribute('aria-pressed', o === b));
+      const next = new Image(); next.src = `tbmh/${b.dataset.p}.jpg`;
+      lap.style.opacity = 0;
+      await Promise.allSettled([next.decode(), new Promise(r => setTimeout(r, 250))]);
+      if (b.getAttribute('aria-pressed') !== 'true') return;
+      lap.src = next.src; lap.alt = `${b.textContent} page of the Tampa Bay Mental Health website`;
+      lap.style.animation = 'none'; lap.offsetHeight; lap.style.animation = ''; lap.style.opacity = ''; // start again from the top
+    };
+  });
+
   /* ---------- OpenDermatology: the project's own MobileNet, run with ONNX Runtime ---------- */
   // Outputs are in alphabetical order of the dataset's class codes.
   const kinds = ['Actinic keratosis', 'Basal cell carcinoma', 'Benign keratosis', 'Dermatofibroma', 'Melanoma', 'Mole (nevus)', 'Vascular lesion'];
