@@ -338,4 +338,4 @@ html:not(.still) .glint i{animation:glint 2.6s ease-in-out infinite alternate}ht
 
 .hint{color:#ffb79c}@media(max-width:1300px),(hover:none){.hint{display:none}}
 html:not(.still) .flag{animation:flag 1.3s ease-in-out infinite alternate}.flag{transform-origin:281px 70px}@keyframes flag{from{transform:skewY(-5deg) scaleX(.94)}to{transform:skewY(6deg)}}
-@media(max-width:760px){.boat{width:191px;height:110px;left:6px}}
+@media(max-width:760px){.boat{width:191px;height:110px;left:6px;bottom:23px}}
