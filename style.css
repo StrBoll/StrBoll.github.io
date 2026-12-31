@@ -27,7 +27,7 @@ nav a:hover{text-decoration:underline}
 .links{display:flex;flex-wrap:wrap;column-gap:26px}
 .intro{width:100%;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center;padding-block:clamp(20px,4vh,52px) 24px}
 .intro p{font-size:19px;max-width:36em;margin-top:22px}
-.intro img{display:block;width:100%;max-width:350px;height:auto;aspect-ratio:1;border-radius:50%;justify-self:end;box-shadow:calc(var(--rx,0px)*.4) calc(var(--ry,0px)*.4) 0 18px #ffffff66,var(--rx,0px) var(--ry,0px) 0 44px #ffffff38}
+.intro img{display:block;width:100%;max-width:390px;height:auto;aspect-ratio:1;border-radius:50%;justify-self:end;box-shadow:calc(var(--rx,0px)*.4) calc(var(--ry,0px)*.4) 0 18px #ffffff66,var(--rx,0px) var(--ry,0px) 0 44px #ffffff38}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border:1.5px solid currentColor;border-radius:8px;font-size:16px;font-weight:500;text-decoration:none}
 .btn:hover{background:#ffffff40}
@@ -92,7 +92,7 @@ button[aria-pressed=true]{background:var(--hot);color:#06212b;font-weight:500}
   .links{column-gap:14px;font-size:14.5px}
   .hero{min-height:0}
   .intro{grid-template-columns:minmax(0,1fr);gap:34px}
-  .intro img{grid-row:1;justify-self:start;width:150px;margin:14px;box-shadow:0 0 0 9px #ffffff66,0 0 0 20px #ffffff38}
+  .intro img{grid-row:1;justify-self:start;width:230px;margin:14px;box-shadow:0 0 0 9px #ffffff66,0 0 0 20px #ffffff38}
   .intro p{font-size:17px}
   .sea{height:180px}
   .boat{width:273.6px;height:157.5px}
@@ -213,14 +213,14 @@ h4,h5{margin:0;font-size:19px;line-height:1.3}h5{font-size:17px;margin-top:10px}
 .pages button[aria-pressed=true]{background:#0f5a66;color:#fff}
 .site .solid{background:var(--ink);color:#fff!important;border-color:var(--ink);margin-top:4px}.site .solid:hover{background:var(--hot);color:#06212b!important;border-color:var(--hot)}
 .stage{position:relative;padding:6px 7% 26px 0}
-.laptop .screen{aspect-ratio:16/10;border:10px solid #0b1a20;border-bottom-width:14px;border-radius:14px 14px 0 0;box-shadow:0 26px 50px #0c2b3655}
+.laptop .screen{aspect-ratio:16/10;border:10px solid #0b1a20;border-bottom-width:14px;border-radius:14px 14px 0 0;clip-path:inset(0 round 14px 14px 0 0)}.laptop{filter:drop-shadow(0 20px 24px #0c2b3650)}
 .laptop>i{display:block;height:14px;margin:0 -4.5%;border-radius:2px 2px 12px 12px;background:linear-gradient(#dfe8ea,#9fb0b5);position:relative}
 .laptop>i::after{content:"";position:absolute;left:43%;right:43%;top:0;height:5px;border-radius:0 0 6px 6px;background:#8a9ca2}
 .laptop{padding-left:4.5%;margin-right:4.5%}
 .mobile{position:absolute;right:0;bottom:0;width:23%}
-.mobile .screen{aspect-ratio:9/18.5;border:6px solid #0b1a20;border-radius:22px;box-shadow:0 18px 40px #0c2b3680}
-.screen{position:relative;overflow:hidden;background:#fff;container-type:size}
-.screen img{position:absolute;left:0;top:0;width:100%;height:auto;display:block;transition:opacity .25s}
+.mobile .screen{aspect-ratio:9/18.5;border:6px solid #0b1a20;border-radius:22px;clip-path:inset(0 round 22px)}.mobile{filter:drop-shadow(0 14px 18px #0c2b3670)}
+.screen{position:relative;overflow:hidden;background:#0b1a20;container-type:size}
+.screen img{position:absolute;left:0;top:0;width:100%;height:auto;display:block;transition:opacity .25s}.screen img{left:-1px;width:calc(100% + 2px)}
 html:not(.still) .site.in .screen img{animation:tour 22s ease-in-out infinite}
 html:not(.still) .site.in .mobile img{animation-duration:30s}
 .stage:hover .screen img{animation-play-state:paused!important}
@@ -234,10 +234,6 @@ html:not(.still) .site.in .mobile img{animation-duration:30s}
 .view{position:relative;aspect-ratio:1;background:#0b3441;border-radius:10px;overflow:hidden}
 .view img{width:100%;height:100%;display:block}.view canvas{position:absolute;inset:0;width:100%;height:100%;filter:blur(9px)}
 #dout{display:grid;gap:12px;align-content:start;min-height:190px}
-.guess{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;font-size:16px}
-.guess i{display:block;flex-basis:auto;height:9px;border-radius:5px;background:#5fa8b8;min-width:3px}
-.guess::after{content:"";flex:1 0 0}
-.guess span:nth-child(1){width:calc(100% - 60px)}.guess.yes i{background:var(--hot)}
 .miss{color:#ffb79c}
 .load{height:8px;border-radius:4px;background:#12505e;overflow:hidden}.load i{display:block;height:100%;background:var(--hot);transform:scaleX(0);transform-origin:left}
 #why{justify-self:start}#why:disabled{opacity:.6;cursor:default}
@@ -265,9 +261,8 @@ html:not(.still) #player[open]::backdrop{animation:dim .4s}
 .route li{border-top:3px solid #12505e;padding-top:8px;transition:border-color .3s,color .3s}.route .done{border-color:var(--hot);color:var(--foam)}
 .book{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.book div{display:block}.book dt{font-weight:400;font-size:13.5px;color:#a9ccd0}.book dd{font-weight:700}
 .big{font-size:clamp(20px,2.2vw,25px);line-height:1.45;max-width:34em}
-.biz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(32px,5vw,72px);margin-top:44px;align-items:start}
-.ways{display:grid;gap:28px}.ways p{margin-top:6px}
-.risk{display:grid;gap:12px;padding:clamp(22px,3vw,36px);background:#e4f3f1;color:var(--ink);border-radius:14px}
+.ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 36px;margin-top:36px}.ways p{margin-top:6px}
+.risk{margin-top:56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:20px clamp(24px,4vw,52px);align-items:center;padding:clamp(22px,3vw,36px);background:#e4f3f1;color:var(--ink);border-radius:14px}
 #fan{display:block;width:100%;height:270px;background:#fff;border-radius:10px}
 #num{padding:0;border:0;background:none;accent-color:#d35126;min-height:32px;cursor:pointer}#swing{font-weight:700}
 .close{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(36px,6vw,88px);align-items:center}
@@ -275,7 +270,6 @@ html:not(.still) #player[open]::backdrop{animation:dim .4s}
 .d5 .mail{font-size:clamp(17px,2.7vw,32px)}
 .print{margin:0;justify-self:end;width:min(100%,400px);padding:14px 14px 0;background:#fbfaf5;color:var(--ink);box-shadow:0 30px 70px #0009;rotate:2.5deg;transition:rotate .4s,scale .4s}
 .print:hover{rotate:0deg;scale:1.02}.print img{display:block;width:100%;height:auto}.print figcaption{padding:14px 2px 18px;font-size:18px;font-weight:500}
-@media(max-width:900px){.biz{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.close{grid-template-columns:minmax(0,1fr)}.print{justify-self:center;width:min(88%,360px)}.book,.desk .order{gap:8px}.book{grid-template-columns:repeat(3,minmax(0,1fr))}.book dd{font-size:15px}.desk{padding:16px}}
 @media(max-width:480px){.links a:last-child{display:none}}
 
@@ -339,3 +333,17 @@ html:not(.still) .glint i{animation:glint 2.6s ease-in-out infinite alternate}ht
 .hint{color:#ffb79c}@media(max-width:1300px),(hover:none){.hint{display:none}}
 html:not(.still) .flag{animation:flag 1.3s ease-in-out infinite alternate}.flag{transform-origin:281px 70px}@keyframes flag{from{transform:skewY(-5deg) scaleX(.94)}to{transform:skewY(6deg)}}
 @media(max-width:760px){.boat{width:191px;height:110px;left:6px;bottom:23px}}
+.risk>div{display:grid;gap:12px}.risk label{margin-top:6px}
+@media(max-width:900px){.risk{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.ways{grid-template-columns:minmax(0,1fr)}}
+
+/* Rounded boxes: clip their contents to the curve in every browser, and keep the curve when focused */
+.vid,.view,.samples button,.risk,.lead article,.site,.demo,.desk,.shelf,.chat #talk{isolation:isolate}
+.vid{clip-path:inset(0 round 10px)}.view{clip-path:inset(0 round 10px)}#fan{clip-path:inset(0 round 10px);background:#f7fbfa}
+a:focus-visible,button:focus-visible{border-radius:8px}.vid:focus-visible{border-radius:10px;outline-offset:-3px}.vid:focus-visible i{outline:3px solid #fff}
+.guess{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;font-size:16px}.guess i{grid-column:1/-1;height:9px;border-radius:5px;background:#5fa8b8;min-width:9px}.guess.yes i{background:var(--hot)}
+.ways{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1000px){.ways{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.ways{grid-template-columns:minmax(0,1fr)}}
+.view img[hidden]{display:none}
+/* Keep the photo's rings on screen when the page has narrow margins */
+@media(min-width:901px) and (max-width:1220px){.intro img{width:calc(100% - 30px);margin-right:30px}}

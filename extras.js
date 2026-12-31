@@ -177,7 +177,7 @@
   document.querySelectorAll('.pages button').forEach(b => {
     b.onclick = async () => {
       document.querySelectorAll('.pages button').forEach(o => o.setAttribute('aria-pressed', o === b));
-      const next = new Image(); next.src = `tbmh/${b.dataset.p}.jpg`;
+      const next = new Image(); next.src = `tbmh/${b.dataset.p}.jpg?v=2`;
       lap.style.opacity = 0;
       await Promise.allSettled([next.decode(), new Promise(r => setTimeout(r, 250))]);
       if (b.getAttribute('aria-pressed') !== 'true') return;

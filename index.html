@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=6">
 <script>
 // Picks the sky from the current time in Tampa before the page is drawn.
 {
@@ -29,7 +29,7 @@
 }
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"Phillip Boll","url":"https://strboll.github.io/","jobTitle":"Software Engineer","email":"mailto:phillipboll107@gmail.com","image":"https://strboll.github.io/phillip-boll.jpg","alumniOf":{"@type":"CollegeOrUniversity","name":"University of Florida"},"sameAs":["https://github.com/StrBoll","https://www.linkedin.com/in/phillipboll/"]}
+{"@context":"https://schema.org","@type":"Person","name":"Phillip Boll","url":"https://strboll.github.io/","jobTitle":"Software Engineer","email":"mailto:phillipboll107@gmail.com","image":"https://strboll.github.io/phillip.jpg","alumniOf":{"@type":"CollegeOrUniversity","name":"University of Florida"},"sameAs":["https://github.com/StrBoll","https://www.linkedin.com/in/phillipboll/"]}
 </script>
 </head>
 <body>
@@ -65,7 +65,7 @@
         <a class="btn" href="https://www.linkedin.com/in/phillipboll/">LinkedIn</a>
       </p>
     </div>
-    <img src="phillip-boll.jpg?v=2" width="720" height="720" alt="Phillip Boll in a navy blazer and white shirt">
+    <img src="phillip.jpg?v=8" width="1000" height="1000" alt="Phillip Boll in sunglasses and a striped polo, by a river lined with old buildings">
   </div>
 
   <svg class="stars" aria-hidden="true"></svg>
@@ -251,8 +251,8 @@
         <a class="btn solid" href="https://tampabaymentalhealth.net/">Visit the live site</a>
       </div>
       <div class="stage">
-        <div class="laptop"><div class="screen"><img id="lap" src="tbmh/home.jpg" alt="Home page of the Tampa Bay Mental Health website" loading="lazy"></div><i></i></div>
-        <div class="mobile"><div class="screen"><img src="tbmh/phone.jpg" alt="The same website on a phone" loading="lazy"></div></div>
+        <div class="laptop"><div class="screen"><img id="lap" src="tbmh/home.jpg?v=2" alt="Home page of the Tampa Bay Mental Health website" loading="lazy"></div><i></i></div>
+        <div class="mobile"><div class="screen"><img src="tbmh/phone.jpg?v=2" alt="The same website on a phone" loading="lazy"></div></div>
       </div>
     </article>
     <article class="demo" id="chain">
@@ -318,23 +318,21 @@
   <div class="wrap">
     <h2>Finance and business</h2>
     <p class="big">I’m as interested in how a business works as in the software that runs it. That’s why much of my work sits where the two meet.</p>
-    <div class="biz">
       <div class="ways">
         <div><h3>Markets</h3><p>I co-founded an investing startup, joined UF Quant Club, and <a href="#research">automated daily stock research</a> for a paying client.</p></div>
         <div><h3>Partnerships</h3><p>I helped build Knead’s relationship with Alpaca Markets. At GE, my work supported partnerships with Instacart and Taste of Home.</p></div>
         <div><h3>Results</h3><p>I like software you can measure in time and money. A client’s daily research fell from over 3 hours to under 1. A medical practice gained 28 clients through the intake system I redesigned.</p></div>
         <div><h3>Study</h3><p>My coursework includes Business Analytics and AI, Engineering Statistics, and programming in Excel.</p></div>
       </div>
-      <div class="risk">
+      <div class="risk"><div>
         <h3>Why investors spread their money</h3>
         <p>Each line is one way a year could go. Add more stocks and watch the lines pull together.</p>
-        <canvas id="fan" role="img" aria-label="Sixty simulated one-year results, which bunch closer together as the number of stocks rises"></canvas>
         <label for="num">Stocks held: <b id="numout">1</b></label>
         <input type="range" id="num" min="1" max="40" value="1">
         <p id="swing" aria-live="polite"></p>
-        <p class="meta">A teaching model, not a forecast or advice. It assumes each stock swings 35% a year and moves partly with the others (a correlation of 0.3).</p>
+        <p class="meta">A teaching model, not a forecast or advice. It assumes each stock swings 35% a year and moves partly with the others (a correlation of 0.3).</p></div>
+        <canvas id="fan" role="img" aria-label="Sixty simulated one-year results, which bunch closer together as the number of stocks rises"></canvas>
       </div>
-    </div>
   </div>
 </section>
 
@@ -391,8 +389,8 @@
   <ul id="mlist" role="listbox" aria-label="Results"></ul>
 </dialog>
 <div id="gauge" aria-hidden="true"><i><s></s></i></div>
-<script src="script.js"></script>
-<script src="motion.js"></script>
-<script src="extras.js"></script>
+<script src="script.js?v=3"></script>
+<script src="motion.js?v=3"></script>
+<script src="extras.js?v=3"></script>
 </body>
 </html>
