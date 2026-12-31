@@ -26,28 +26,54 @@
       TensorFlow: [guy], YOLO: [mil], OpenCV: [derm], ROS: [mil]
     }
   };
-  const out = document.getElementById('used'), box = document.getElementById('skillset');
+  const $ = id => document.getElementById(id), out = $('used'), box = $('skillset'), list = $('places'), wires = $('wires');
+  const make = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
+  const chips = [], spots = new Map(), links = [];
+  let chosen = null;
+
+  // Light up the wires that touch one skill or one place.
+  const light = on => {
+    const live = links.filter(l => on && (l.chip === on || l.spot === on));
+    links.forEach(l => l.path.classList.toggle('on', live.includes(l)));
+    [...chips, ...spots.values()].forEach(e => { e.classList.toggle('lit', live.some(l => l.chip === e || l.spot === e)); e.classList.toggle('dim', live.length > 0 && !live.some(l => l.chip === e || l.spot === e)); });
+    live.forEach(l => wires.append(l.path)); // bright wires go on top
+  };
+  const watch = e => {
+    e.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') light(e); });
+    e.addEventListener('pointerleave', () => light(chosen));
+  };
+
   for (const [group, items] of Object.entries(skills)) {
-    const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
-    dt.textContent = group;
+    const row = make('div'), dd = make('dd');
     for (const [skill, places] of Object.entries(items)) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = skill;
-      b.setAttribute('aria-pressed', 'false');
+      const b = make('button', skill);
+      b.type = 'button'; b.setAttribute('aria-pressed', 'false');
       b.onclick = () => {
-        box.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', 'false');
-        b.setAttribute('aria-pressed', 'true');
+        chips.forEach(c => c.setAttribute('aria-pressed', c === b)); chosen = b; light(b);
         out.replaceChildren(`${skill}: `, ...places.flatMap(([name, id], i) => {
-          const link = document.createElement('a');
-          link.href = '#' + id;
-          link.textContent = name;
+          const link = make('a', name); link.href = '#' + id;
           return i ? [', ', link] : [link];
         }));
       };
-      dd.append(b);
+      watch(b); chips.push(b); dd.append(b);
+      for (const [name, id] of places) {
+        if (!spots.has(id)) { const a = make('a', name); a.href = '#' + id; a.addEventListener('focus', () => light(a)); a.addEventListener('blur', () => light(chosen)); watch(a); spots.set(id, a); }
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('pathLength', 1); wires.append(path); links.push({ chip: b, spot: spots.get(id), path });
+      }
     }
-    row.append(dt, dd);
-    box.append(row);
+    row.append(make('dt', group), dd); box.append(row);
   }
+  // Same order as the page, top to bottom.
+  [...spots].sort(([a], [b]) => $(a).compareDocumentPosition($(b)) & 4 ? -1 : 1).forEach(([, a]) => { const li = make('li'); li.append(a); list.append(li); });
+
+  const wire = () => {
+    const o = wires.getBoundingClientRect(); if (!list.offsetWidth) return;
+    const at = new Map([...chips, ...spots.values()].map(e => [e, e.getBoundingClientRect()]));
+    for (const { chip, spot, path } of links) {
+      const a = at.get(chip), b = at.get(spot), x1 = a.right - o.left, y1 = a.top + a.height / 2 - o.top, x2 = b.left - o.left, y2 = b.top + b.height / 2 - o.top, m = Math.max(60, (x2 - x1) * .5);
+      path.setAttribute('d', `M${x1} ${y1}C${x1 + m} ${y1} ${x2 - m} ${y2} ${x2} ${y2}`);
+    }
+  };
+  new ResizeObserver(wire).observe(box); document.fonts?.ready.then(wire);
 }

@@ -5,22 +5,40 @@
   const rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
   /* ---------- Sky ---------- */
-  const skies = ['dawn', 'day', 'dusk', 'night', 'storm'], names = { storm: 'Storm', dawn: 'Dawn', day: 'Midday', dusk: 'Sunset', night: 'Night' };
-  const clock = $('#clock');
-  let picked = false;
-  const tell = () => {
-    if (!picked) clock.textContent = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }).format(new Date()) + ' in Tampa';
+  const clock = $('#clock'), sun = $('#sun'), sea = $('.sea'), glint = $('.glint');
+  const tampa = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: 'numeric', hourCycle: 'h23', timeZone: 'America/New_York' });
+  const now = () => { const p = Object.fromEntries(tampa.formatToParts(new Date()).map(p => [p.type, +p.value])); return p.hour + p.minute / 60; };
+  const skyAt = h => h < 6 || h >= 20 ? 'night' : h < 9 ? 'dawn' : h < 17 ? 'day' : 'dusk';
+  let hour = now(), picked = false;
+  // The sun crosses the bay from 5 AM on the left to 11 PM on the right; after 8 PM it is the moon.
+  const place = () => {
+    const w = sea.clientWidth, size = sun.querySelector('i').offsetWidth, h = clamp(hour < 5 ? 23 : hour, 5, 23), p = (h - 5) / 18;
+    const x = w * (.09 + p * .82), up = h < 20 ? Math.sin(clamp((h - 5.4) / 14.4, 0, 1) * Math.PI) * 78 : (h - 20) / 3 * 66, rise = w < 761 ? up * .4 : up;
+    sun.style.transform = `translate(${(x - size / 2).toFixed(1)}px,${(-34 - rise).toFixed(1)}px)`;
+    sun.classList.toggle('flip', p > .55); glint.style.transform = `translateX(${x.toFixed(1)}px)`;
+    const m = Math.round(hour * 60) % 1440, hh = m / 60 | 0;
+    clock.textContent = `${hh % 12 || 12}:${String(m % 60).padStart(2, '0')} ${hh < 12 ? 'AM' : 'PM'} in Tampa`;
+    sun.setAttribute('aria-valuenow', h.toFixed(1)); sun.setAttribute('aria-valuetext', clock.textContent);
   };
-  tell(); setInterval(tell, 20000);
-  $('#sun').title = 'Change the time of day';
-  const setSky = s => { picked = true; root.dataset.sky = s; clock.textContent = names[s] + ' in Tampa'; };
-  $('#sun').onclick = () => setSky(skies[(skies.indexOf(root.dataset.sky) + 1) % skies.length]);
-  addEventListener('sky', e => setSky(e.detail));
+  const setHour = h => { picked = true; hour = clamp(h, 5, 23); root.dataset.sky = skyAt(hour); place(); };
+  place(); setInterval(() => { if (!picked) { hour = now(); root.dataset.sky = skyAt(hour); place(); } }, 20000);
+  let grab = null;
+  sun.onpointerdown = e => { grab = e.clientX - sun.querySelector('i').getBoundingClientRect().left - sun.querySelector('i').offsetWidth / 2; sun.setPointerCapture(e.pointerId); sun.classList.add('held'); };
+  sun.onpointermove = e => { if (grab !== null) setHour(5 + ((e.clientX - grab) / sea.clientWidth - .09) / .82 * 18); };
+  sun.onpointerup = sun.onpointercancel = () => { grab = null; sun.classList.remove('held'); };
+  sun.onkeydown = e => {
+    const step = { ArrowRight: .5, ArrowUp: .5, ArrowLeft: -.5, ArrowDown: -.5, PageUp: 3, PageDown: -3 }[e.key];
+    if (step) { e.preventDefault(); setHour((hour < 5 ? 23 : hour) + step); }
+    if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); setHour(e.key === 'Home' ? 5 : 23); }
+  };
+  addEventListener('resize', place);
+  addEventListener('sky', e => {
+    if (e.detail === 'storm') { picked = true; root.dataset.sky = 'storm'; } else setHour({ dawn: 7, day: 12.5, dusk: 18.5, night: 22 }[e.detail]);
+  });
   $('.stars').innerHTML = Array.from({ length: 70 }, () => `<circle cx="${rand(0, 100)}%" cy="${rand(0, 100)}%" r="${rand(.5, 1.7)}" opacity="${rand(.3, 1)}"/>`).join('');
 
   /* ---------- Page pieces ---------- */
-  $('.scan').innerHTML = Array.from({ length: 50 }, (_, i) => `<i style="--n:${(i * 7) % 25}"></i>`).join('');
-  const risers = $$('main h2, .line article > *, .lead article, .demo, .site, .grid article, dl div, .edu > div, .ways > div, .risk, .close > *');
+  const risers = $$('main h2, .line article > *, .lead article, .demo, .site, .grid article, .edu > div, .ways > div, .risk, .close > *');
   risers.forEach(e => e.classList.add('rise'));
   const count = b => {
     const m = b.textContent.match(/^(\$?)([\d.]+)(.*)$/), end = +m[2], dp = (m[2].split('.')[1] || '').length, t0 = performance.now();
@@ -109,6 +127,7 @@
     if (born === null) born = clockT;
     if (scrollY < heroH) {
       drawSurface(clockT, dt);
+      $('.city').style.transform = `translateY(${(scrollY * .12).toFixed(1)}px)`;
       if (mouse.on) photo.style.transform = `perspective(700px) rotateY(${((mouse.x / W - .5) * 10).toFixed(1)}deg) rotateX(${((.5 - mouse.y / H) * 8).toFixed(1)}deg)`;
     }
     drawFlow(clockT, dt); progress();

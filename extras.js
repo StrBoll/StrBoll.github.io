@@ -130,6 +130,48 @@
     num.oninput = update; update(); new ResizeObserver(() => paint(shown)).observe(fan);
   }
 
+  /* ---------- Research race: 6 seconds stands for 3 hours, 2 seconds for 1 hour ---------- */
+  {
+    const go = $('#race'), lanes = [...document.querySelectorAll('.race .cells')], ends = [6000, 2000];
+    lanes.forEach(l => { l.innerHTML = '<i></i>'.repeat(50); });
+    let id = 0;
+    const paint = t => lanes.forEach((l, k) => { const n = Math.min(50, t / ends[k] * 50 | 0); [...l.children].forEach((c, i) => { c.className = i < n ? 'ok' : i < n + (k ? 6 : 1) && n < 50 ? 'now' : ''; }); l.parentNode.classList.toggle('done', n === 50); });
+    const run = () => {
+      cancelAnimationFrame(id);
+      if (root.classList.contains('still')) return paint(1e4);
+      const t0 = performance.now(); go.textContent = 'Start again';
+      const step = t => { paint(Math.max(0, t - t0)); if (t - t0 < 6100) id = requestAnimationFrame(step); };
+      id = requestAnimationFrame(step);
+    };
+    go.onclick = run; if (root.classList.contains('still')) paint(1e4);
+    const first = new IntersectionObserver(([v]) => { if (v.isIntersecting) { first.disconnect(); run(); } }, { threshold: .6 });
+    first.observe($('.race'));
+  }
+
+  /* ---------- Claims tracker: which moves each status allows ---------- */
+  {
+    const flow = [
+      ['The claim is ready to send.', ['Send it', 1]],
+      ['The insurer has the claim.', ['Start the review', 2]],
+      ['The insurer is deciding.', ['Approve', 5], ['Deny', 3]],
+      ['Denied. A background job is queuing the follow-up…'],
+      ['The follow-up went out on its own, and the claim is appealed.', ['Approve', 5], ['Deny again', 3]],
+      ['Paid. The claim is closed.', ['Start a new claim', 0]]
+    ];
+    const stages = [...$('#stages').children], box = $('#claimgo');
+    let past = [];
+    const enter = (n, focus) => {
+      if (!n) past = [];
+      past.push(n);
+      stages.forEach((s, i) => { s.className = i === n ? 'here' : past.includes(i) ? 'past' : ''; });
+      $('#claimnote').textContent = flow[n][0];
+      box.replaceChildren(...flow[n].slice(1).map(([text, to]) => { const b = make('button', text); b.type = 'button'; b.onclick = () => enter(to, true); return b; }));
+      if (focus) box.querySelector('button')?.focus({ preventScroll: true });
+      if (n === 3) setTimeout(() => enter(4, focus), 1900);
+    };
+    enter(0);
+  }
+
   /* ---------- Client website preview ---------- */
   const lap = $('#lap');
   document.querySelectorAll('.pages button').forEach(b => {
