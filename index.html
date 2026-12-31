@@ -46,7 +46,11 @@
       <a href="#education">Education</a>
       <a href="#contact">Contact</a>
     </div>
-    <button type="button" id="motion">Pause motion</button>
+    <div class="tools">
+      <button type="button" id="find">Search</button>
+      <button type="button" id="sound" aria-pressed="false">Sound</button>
+      <button type="button" id="motion">Pause motion</button>
+    </div>
   </nav>
 
   <div class="wrap intro">
@@ -64,6 +68,7 @@
   </div>
 
   <svg class="stars" aria-hidden="true"></svg>
+  <div class="rain" aria-hidden="true"></div>
   <div class="sea">
     <button type="button" id="sun"><span id="clock">Time in Tampa</span><i></i></button>
     <svg class="far" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34C180 16 300 48 500 32S860 14 1040 32s260 16 400 0V90H0Z"/></svg>
@@ -100,6 +105,11 @@
       <div class="what">
         <p>Built the cloud side of GE’s connected kitchen. My Java and Spring Boot work integrated 10+ API endpoints and helped secure partnerships with Instacart and Taste of Home. It includes Scan-to-List, which lets people scan a barcode at the fridge and add the item to a shared shopping list. The software now runs in GE smart refrigerators you can buy.</p>
         <p>I also owned a GitHub Enterprise migration from start to finish for a 7-person cloud team, and maintained its Jenkins CI/CD pipelines.</p>
+        <div class="fridge">
+          <p id="fridgelabel">Try Scan-to-List. This is a small recreation: pick something you’re running low on.</p>
+          <div class="shelf" role="group" aria-labelledby="fridgelabel"></div>
+          <div class="phone"><b>Shopping list</b><ul id="list" aria-live="polite"><li class="none">Nothing yet</li></ul></div>
+        </div>
       </div>
       <p class="fig"><b>70+</b> repositories migrated in 11+ weeks, across dozens of AWS services</p>
     </article>
@@ -180,6 +190,21 @@
         <ol id="blocks"></ol>
       </div>
     </article>
+    <article class="demo" id="guy">
+      <div>
+        <h3><a href="https://github.com/StrBoll/El_Indio_NLP">Guy, the El Indio chatbot</a></h3>
+        <p class="meta">Solo project, 2023</p>
+        <p>Answers questions about the hours, locations and menu of a favorite Gainesville Mexican restaurant. This is the neural network I trained, running in your browser. Its menu and prices are from 2023.</p>
+        <p class="tech">Python, TensorFlow, NLTK, Streamlit</p>
+      </div>
+      <div class="chat">
+        <div id="talk" role="log" aria-label="Chat with Guy" tabindex="0"><p class="bot">Hey! I’m Guy. Ask me about El Indio.</p></div>
+        <div class="asks"></div>
+        <form id="ask"><label for="q" class="vh">Your question</label><input id="q" autocomplete="off" maxlength="120" placeholder="Ask about tacos, hours, burritos…"><button>Send</button></form>
+        <div class="net" aria-hidden="true"></div>
+        <p id="sure" class="meta">The bars show how strongly the network leans toward each of its 64 topics.</p>
+      </div>
+    </article>
     <div class="grid">
       <article id="atlas">
         <h3><a href="https://github.com/StrBoll/IBM-Hackathon">Atlas</a></h3>
@@ -192,12 +217,6 @@
         <p class="meta">Team project, 2024</p>
         <p>Upload a photo of a skin lesion and a trained model sorts it into one of seven types. A C++ service prepares and stores the images.</p>
         <p class="tech">C++, OpenCV, Python, ONNX, React, PostgreSQL</p>
-      </article>
-      <article id="guy">
-        <h3><a href="https://github.com/StrBoll/El_Indio_NLP">Guy, the El Indio chatbot</a></h3>
-        <p class="meta">Solo project, 2023</p>
-        <p>Answers questions about the hours, locations and menu of a favorite Gainesville Mexican restaurant, using a small neural network I trained.</p>
-        <p class="tech">Python, TensorFlow, NLTK, Streamlit</p>
       </article>
     </div>
   </div>
@@ -255,8 +274,18 @@
     <circle cx="374" cy="108" r="11" fill="#06212b"/>
   </svg>
 </footer>
+<div id="log" hidden>
+  <button type="button" id="logbtn" aria-expanded="false" aria-controls="logbody">Catch log <b>0/6</b></button>
+  <div id="logbody" hidden><p>Every kind of fish comes with a fact about me.</p><ul></ul></div>
+</div>
+<div id="toast" role="status"></div>
+<dialog id="menu" aria-label="Search this site">
+  <input id="mq" type="text" role="combobox" aria-expanded="true" aria-controls="mlist" aria-label="Search sections, projects and actions" placeholder="Search sections, projects and actions" autocomplete="off">
+  <ul id="mlist" role="listbox" aria-label="Results"></ul>
+</dialog>
 <div id="gauge" aria-hidden="true"><b>0 ft</b><i><s></s></i></div>
 <script src="script.js"></script>
 <script src="water.js"></script>
+<script src="extras.js"></script>
 </body>
 </html>

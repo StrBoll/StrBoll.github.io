@@ -5,7 +5,7 @@
   const rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
   /* ---------- Sky ---------- */
-  const skies = ['dawn', 'day', 'dusk', 'night'], names = { dawn: 'Dawn', day: 'Midday', dusk: 'Sunset', night: 'Night' };
+  const skies = ['dawn', 'day', 'dusk', 'night', 'storm'], names = { storm: 'Storm', dawn: 'Dawn', day: 'Midday', dusk: 'Sunset', night: 'Night' };
   const clock = $('#clock');
   let picked = false;
   const tell = () => {
@@ -13,11 +13,9 @@
   };
   tell(); setInterval(tell, 20000);
   $('#sun').title = 'Change the time of day';
-  $('#sun').onclick = () => {
-    picked = true;
-    root.dataset.sky = skies[(skies.indexOf(root.dataset.sky) + 1) % 4];
-    clock.textContent = names[root.dataset.sky] + ' in Tampa';
-  };
+  const setSky = s => { picked = true; root.dataset.sky = s; clock.textContent = names[s] + ' in Tampa'; };
+  $('#sun').onclick = () => setSky(skies[(skies.indexOf(root.dataset.sky) + 1) % skies.length]);
+  addEventListener('sky', e => setSky(e.detail));
   $('.stars').innerHTML = Array.from({ length: 70 }, () => `<circle cx="${rand(0, 100)}%" cy="${rand(0, 100)}%" r="${rand(.5, 1.7)}" opacity="${rand(.3, 1)}"/>`).join('');
 
   /* ---------- Page pieces ---------- */
@@ -62,6 +60,7 @@
     { name: 'Redfish', deep: .25, back: '#b0725a', belly: '#e0b79f', mark: 'spot' },
     { name: 'Sheepshead', deep: .38, back: '#5a949c', belly: '#b4d3d3', mark: 'bars' }
   ];
+  const grouper = { name: 'Grouper', deep: .34, back: '#6d6a4f', belly: '#b5ab86', mark: 'spot' };
   const mullet = { name: 'Mullet', deep: .22, back: '#4c98a0', belly: '#8cc4c6' };
   const small = innerWidth < 760;
   const fish = [];
@@ -71,6 +70,7 @@
   });
   for (let i = 0; i < (small ? 5 : 9); i++) add(kinds[i % 4], rand(70, 135) * (small ? .7 : 1));
   for (let i = 0; i < (small ? 12 : 26); i++) add(mullet, rand(22, 32));
+  add(grouper, small ? 120 : 190); fish.at(-1).speed = .4;
   const snow = Array.from({ length: small ? 30 : 70 }, () => ({ x: Math.random(), y: Math.random(), r: rand(.6, 2.2), z: rand(.2, .9) }));
   const bubbles = [];
   const puff = (x, y, n) => { for (let i = 0; i < n && bubbles.length < 90; i++) bubbles.push({ x: x + rand(-14, 14), y: y + rand(-10, 10), r: rand(1.5, 6), v: rand(.8, 2.2), p: rand(0, 6) }); };
@@ -81,7 +81,7 @@
     g.translate(f.x, f.y);
     g.scale(face, 1);
     g.rotate(f.caught ? -1.3 : clamp(-f.vy * .35, -.5, .5) * 1);
-    g.globalAlpha = (f.school ? .5 : .2 + f.z * .16 + f.glow * .6) * (f.caught ? 1 : clamp((f.y - heroH + scrollY - 10) / 70, 0, 1));
+    g.globalAlpha = (f.school ? .5 : .2 + f.z * .16 + f.glow * .6) * (f.caught ? 1 : clamp((f.y - f.size * f.kind.deep * 1.4 - heroH + scrollY) / 60, 0, 1));
     // The nose points left; the tail swings.
     g.fillStyle = k.back;
     g.beginPath(); g.moveTo(s * .3, 0); g.lineTo(s * .54, -d * .75 + wag); g.quadraticCurveTo(s * .45, wag * .6, s * .54, d * .75 + wag); g.closePath(); g.fill();
@@ -125,6 +125,7 @@
     puff(e.clientX, e.clientY, f ? 16 : 5);
     if (!f) return;
     f.caught = 1; f.glow = 1; caught++;
+    dispatchEvent(new CustomEvent('catch', { detail: f.kind.name }));
     $('#catch').textContent = `You caught ${caught} fish on the way down. `;
   });
 
@@ -155,7 +156,8 @@
   };
 
   /* ---------- Surface ---------- */
-  const wave = (x, t, k) => Math.sin(x * .0052 + t * .9 + k) * 7 + Math.sin(x * .0113 - t * 1.25 + k * 2) * 4;
+  let rough = 1;
+  const wave = (x, t, k) => (Math.sin(x * .0052 + t * .9 + k) * 7 + Math.sin(x * .0113 - t * 1.25 + k * 2) * 4) * rough;
   const surface = (el, base, t, k, h) => {
     let d = '';
     for (let i = 0; i <= 36; i++) d += `${i ? 'L' : 'M'}${i * 40} ${(base + wave(i / 36 * W, t, k)).toFixed(1)}`;
@@ -163,9 +165,10 @@
   };
   let jump = { t: -2.5, x: .55, dir: 1 }, born = null;
   const drawSurface = (t, dt) => {
+    rough += ((root.dataset.sky === 'storm' ? 1.7 : 1) - rough) * Math.min(1, dt);
     surface(far, 34, t * .8, 2, 90); surface(near, 24, t, 0, 70);
     const e = 1 - (1 - clamp((t - born) / 1.8, 0, 1)) ** 3, bob = wave(boatX + 180, t, 0) * .75;
-    boat.style.transform = `translate(${(e - 1) * 460}px,${bob}px) rotate(${(Math.sin(t * 1.1) * 1.1 + (1 - e) * -5).toFixed(2)}deg)`;
+    boat.style.transform = `translate(${(e - 1) * 460}px,${bob}px) rotate(${(Math.sin(t * 1.1) * 1.1 * rough * rough + (1 - e) * -5).toFixed(2)}deg)`;
     // Now and then a tarpon jumps.
     jump.t += dt / 1.5;
     if (jump.t > 1) jump = { t: -rand(2.5, 5), x: rand(.42, .68), dir: Math.random() < .5 ? 1 : -1 };
@@ -191,6 +194,64 @@
     stops.forEach((a, i) => a.classList.toggle('hit', lureY > stopY[i] - 14));
   };
 
+  /* ---------- Jellyfish and the seabed ---------- */
+  const jellies = Array.from({ length: small ? 3 : 6 }, (_, i) => ({ x: rand(.04, .96), y: (i + .5) / (small ? 3 : 6), r: rand(20, 40), p: rand(0, 6), hue: i % 2 ? '255,154,117' : '143,245,228' }));
+  const drawJellies = (t, dt, dy, a) => {
+    for (const j of jellies) {
+      const beat = Math.sin(t * 1.7 + j.p), r = j.r;
+      j.y = ((j.y - dt * (.012 + Math.max(0, beat) * .018) - dy / H * .4 + .2) % 1.4 + 1.4) % 1.4 - .2;
+      const x = j.x * W + Math.sin(t * .3 + j.p) * 34, y = j.y * H;
+      g.save(); g.translate(x, y); g.globalAlpha = a * .8;
+      const halo = g.createRadialGradient(0, 0, 0, 0, 0, r * 3);
+      halo.addColorStop(0, `rgba(${j.hue},.26)`); halo.addColorStop(1, `rgba(${j.hue},0)`);
+      g.fillStyle = halo; g.beginPath(); g.arc(0, 0, r * 3, 0, 7); g.fill();
+      const wide = r * (1 - beat * .13), tall = r * (.95 + beat * .12);
+      g.strokeStyle = `rgba(${j.hue},.5)`; g.lineWidth = 1.5;
+      for (let k = -2; k <= 2; k++) {
+        g.beginPath(); g.moveTo(k * wide * .34, 0);
+        for (let s = 1; s <= 6; s++) g.lineTo(k * wide * .34 + Math.sin(t * 2 + j.p + s * .8 + k) * s * 1.7, s * r * .4);
+        g.stroke();
+      }
+      g.fillStyle = `rgba(${j.hue},.42)`;
+      g.beginPath(); g.moveTo(-wide, 0); g.bezierCurveTo(-wide, -tall * 1.35, wide, -tall * 1.35, wide, 0); g.quadraticCurveTo(wide * .5, r * .28, 0, r * .06); g.quadraticCurveTo(-wide * .5, r * .28, -wide, 0); g.fill();
+      g.restore();
+    }
+    g.globalAlpha = 1;
+  };
+  const grass = Array.from({ length: small ? 34 : 90 }, () => ({ x: Math.random(), h: rand(34, 120), p: rand(0, 6), c: ['#17564f', '#1f6b5d', '#124742'][Math.random() * 3 | 0] }));
+  const crab = { x: .3, v: .02 };
+  const ground = x => Math.sin(x * .006) * 14 + Math.sin(x * .017 + 2) * 6;
+  const drawBed = (t, dt) => {
+    const bed = pageH - scrollY - 74;
+    if (bed > H + 140) return;
+    g.lineCap = 'round';
+    for (const b of grass) {
+      const x = b.x * W, y = bed + ground(x) + 8, lean = Math.sin(t * .9 + b.p + x * .004) * b.h * .24;
+      g.strokeStyle = b.c; g.lineWidth = 5; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x, y - b.h * .6, x + lean, y - b.h); g.stroke();
+    }
+    g.fillStyle = '#22494c'; g.beginPath(); g.moveTo(0, H + 200);
+    for (let x = 0; x <= W + 20; x += 20) g.lineTo(x, bed + ground(x));
+    g.lineTo(W + 20, H + 200); g.fill();
+    g.fillStyle = '#17383d'; g.beginPath(); g.moveTo(0, H + 200);
+    for (let x = 0; x <= W + 20; x += 20) g.lineTo(x, bed + 30 + ground(x + 260));
+    g.lineTo(W + 20, H + 200); g.fill();
+    // A crab that scuttles away from the cursor
+    let x = crab.x * W, y = bed + ground(x) + 8;
+    const scare = mouse.on && Math.hypot(mouse.x - x, mouse.y - y) < 150;
+    if (scare) crab.v = Math.sign(x - mouse.x || 1) * .16; else crab.v += (Math.sign(crab.v) * .02 - crab.v) * Math.min(1, dt * 2);
+    crab.x += crab.v * dt; if (crab.x < .04) { crab.x = .04; crab.v = .03; } if (crab.x > .96) { crab.x = .96; crab.v = -.03; }
+    g.save(); g.translate(x, y); g.strokeStyle = g.fillStyle = '#e0643a'; g.lineWidth = 3;
+    for (const s of [-1, 1]) {
+      for (let k = 0; k < 3; k++) { const step = Math.sin(t * (scare ? 34 : 12) + k * 2) * 3; g.beginPath(); g.moveTo(s * 10, -7); g.lineTo(s * (19 + k * 4), -11 + k * 3); g.lineTo(s * (22 + k * 4) + step, 3); g.stroke(); }
+      g.beginPath(); g.moveTo(s * 11, -12); g.lineTo(s * 21, -22); g.stroke();
+      g.beginPath(); g.arc(s * 23, -26, 6.5, s < 0 ? -.4 : .9, s < 0 ? 4.9 : 6.2); g.fill();
+      g.beginPath(); g.moveTo(s * 4, -14); g.lineTo(s * 5, -21); g.stroke();
+    }
+    g.beginPath(); g.ellipse(0, -9, 16, 9.5, 0, 0, 7); g.fill();
+    g.fillStyle = '#06212b'; for (const s of [-1, 1]) { g.beginPath(); g.arc(s * 5, -22, 2.6, 0, 7); g.fill(); }
+    g.restore();
+  };
+
   /* ---------- Underwater ---------- */
   const drawWater = (t, dt, dy) => {
     g.clearRect(0, 0, W, H);
@@ -207,13 +268,18 @@
         g.beginPath(); g.moveTo(x, y0); g.lineTo(x + w + 30, y0); g.lineTo(x + w - 130, y0 + H); g.lineTo(x - 260, y0 + H); g.fill();
       }
     }
-    g.fillStyle = '#cfeeee';
+    const deep = clamp((scrollY - skillsY + H * 1.5) / 700, 0, 1);
     for (const s of snow) {
       s.y = (s.y + dt * .012 * s.z - dy / H * s.z * .5 + 2) % 1; s.x = (s.x + dt * .004 * s.z) % 1;
       if (s.y * H < surfaceY) continue;
-      g.globalAlpha = .12 + s.z * .3; g.beginPath(); g.arc(s.x * W, s.y * H, s.r, 0, 7); g.fill();
+      // In the dark, plankton light up around the cursor.
+      const near = deep > 0 && mouse.on ? clamp(1 - Math.hypot(s.x * W - mouse.x, s.y * H - mouse.y) / 190, 0, 1) * deep : 0;
+      g.fillStyle = near > .05 ? '#8ff5e4' : '#cfeeee';
+      g.globalAlpha = Math.min(1, .12 + s.z * .3 + near); g.beginPath(); g.arc(s.x * W, s.y * H, s.r * (1 + near * 1.6), 0, 7); g.fill();
     }
     g.globalAlpha = 1;
+    if (deep > 0) drawJellies(t, dt, dy, deep);
+    drawBed(t, dt);
     drawSub(t, dt);
 
     const school = fish.filter(f => f.school && !f.caught);
@@ -242,7 +308,7 @@
         const v = Math.hypot(f.vx, f.vy) || 1, max = f.school ? (md < 170 ? 4.2 : 1.9) : f.speed;
         if (v > max) { const k = 1 - (1 - max / v) * Math.min(1, .12 * f60); f.vx *= k; f.vy *= k; }
         f.x += f.vx * f60; f.y += f.vy * f60 - dy * f.z * .55;
-        if (f.y < surfaceY + 90 && surfaceY > -60) f.vy += .03 * f60;
+        if (f.y < surfaceY + 90 + f.size * .3 && surfaceY > -60) f.vy += .03 * f60;
         const m = f.size;
         if (f.x < -m) f.x = W + m; else if (f.x > W + m) f.x = -m;
         if (f.y < -m) f.y = H + m * .9; else if (f.y > H + m) f.y = -m * .9;
