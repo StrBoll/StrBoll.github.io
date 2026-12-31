@@ -60,13 +60,13 @@
   /* ---------- Layout numbers, refreshed on resize ---------- */
   const cv = $('#flow'), g = cv.getContext('2d'), hero = $('.hero'), line = $('.line'), track = $('.track i'), boat = $('.boat'),
     near = $('.near path'), far = $('.far path'), gauge = $('#gauge'), bar = gauge.querySelector('s'), stops = $$('.line article'), photo = $('.intro img');
-  let W, H, heroH, lineTop, lineH, boatX, pageH, stopY;
+  let W, H, heroH, lineTop, lineH, boatX, pageH, stopY, milY, endY;
   const top = e => e.getBoundingClientRect().top + scrollY;
   const measure = () => {
     const d = Math.min(devicePixelRatio || 1, 1.5);
     W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
     heroH = hero.offsetHeight; lineTop = top(line); lineH = line.offsetHeight; boatX = line.getBoundingClientRect().left + 32;
-    pageH = root.scrollHeight; stopY = stops.map(a => top(a) - lineTop + 48);
+    milY = top($('#mil')); endY = top($('#skills')); pageH = root.scrollHeight; stopY = stops.map(a => top(a) - lineTop + 48);
   };
   const mouse = { x: -999, y: -999, on: false };
   addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = e.pointerType === 'mouse'; }, { passive: true });
@@ -113,6 +113,59 @@
     g.globalAlpha = 1;
   };
 
+  /* ---------- Submarine: its light finds things and labels them, like the UF lab's detector ---------- */
+  const sub = { a: Math.PI, show: 0 }, bubbles = [];
+  const finds = [['Buoy', .06, .02, .96], ['Anchor', .94, .13, .91], ['Gate', .05, .27, .94], ['Marker', .95, .4, .89], ['Crate', .06, .54, .92], ['Buoy', .94, .68, .95], ['Anchor', .05, .82, .9]].map(([name, x, at, conf]) => ({ name, x, at, conf, glow: 0 }));
+  const shapes = {
+    Buoy: () => { g.fillStyle = '#ff7a4d'; g.beginPath(); g.arc(0, -4, 17, 0, 7); g.fill(); g.fillStyle = '#fff'; g.fillRect(-17, -8, 34, 8); g.strokeStyle = '#cfe6e8'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 13); g.lineTo(0, 30); g.stroke(); },
+    Anchor: () => { g.strokeStyle = '#c3d6da'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.arc(0, -20, 5, 0, 7); g.moveTo(0, -14); g.lineTo(0, 22); g.moveTo(-11, -6); g.lineTo(11, -6); g.moveTo(-20, 8); g.quadraticCurveTo(-14, 24, 0, 23); g.quadraticCurveTo(14, 24, 20, 8); g.stroke(); },
+    Gate: () => { g.lineWidth = 5; g.strokeStyle = '#ffb59b'; g.beginPath(); g.moveTo(-24, 24); g.lineTo(-24, -20); g.lineTo(0, -20); g.stroke(); g.strokeStyle = '#e9f6f6'; g.beginPath(); g.moveTo(0, -20); g.lineTo(24, -20); g.lineTo(24, 24); g.stroke(); },
+    Marker: () => { g.save(); g.rotate(-.5); g.fillStyle = '#ffb347'; g.fillRect(-27, -6, 54, 12); g.fillStyle = '#0c2b36'; g.fillRect(-9, -6, 5, 12); g.fillRect(5, -6, 5, 12); g.restore(); },
+    Crate: () => { g.fillStyle = '#b88b5d'; g.fillRect(-20, -18, 40, 36); g.strokeStyle = '#7d5a38'; g.lineWidth = 4; g.strokeRect(-18, -16, 36, 32); g.beginPath(); g.moveTo(-16, 14); g.lineTo(16, -14); g.stroke(); }
+  };
+  const drawSub = (t, dt) => {
+    const want = W > 900 && scrollY + H * .55 > milY && scrollY + H * .25 < endY ? 1 : 0;
+    sub.show += (want - sub.show) * (dt ? Math.min(1, dt * 1.8) : 1);
+    if (sub.show < .02) return;
+    const x = W - 118 + (1 - sub.show) * 320 + Math.sin(t * .4) * 14, y = H * .74 + Math.sin(t * .9) * 10, nose = x - 58;
+    const aim = mouse.on ? Math.atan2(mouse.y - y, mouse.x - nose) : Math.PI + Math.sin(t * .5) * .5;
+    const turn = Math.atan2(Math.sin(aim - sub.a), Math.cos(aim - sub.a)); sub.a += turn * Math.min(1, dt * 3.5);
+    const reach = Math.max(760, W * .95);
+    g.save(); g.translate(nose, y); g.rotate(sub.a);
+    const beam = g.createLinearGradient(0, 0, reach, 0);
+    beam.addColorStop(0, `rgba(255,240,200,${.34 * sub.show})`); beam.addColorStop(.5, `rgba(255,240,200,${.11 * sub.show})`); beam.addColorStop(1, 'rgba(255,240,200,0)');
+    g.fillStyle = beam; g.beginPath(); g.moveTo(0, -5); g.lineTo(reach, -reach * .17); g.lineTo(reach, reach * .17); g.lineTo(0, 5); g.fill(); g.restore();
+    // Things to find sit in the margins, so they never cover the text.
+    if (W > 1300) for (const f of finds) {
+      const fx = f.x * W, fy = milY + f.at * (endY - milY) + 120 - scrollY + Math.sin(t * .8 + f.at * 20) * 6;
+      if (fy < -60 || fy > H + 60) { f.glow = 0; continue; }
+      const off = Math.atan2(Math.sin(Math.atan2(fy - y, fx - nose) - sub.a), Math.cos(Math.atan2(fy - y, fx - nose) - sub.a)), hit = Math.abs(off) < .19 || Math.hypot(mouse.x - fx, mouse.y - fy) < 50;
+      f.glow += ((hit ? 1 : 0) - f.glow) * Math.min(1, dt * 6);
+      g.save(); g.translate(fx, fy); g.globalAlpha = (.16 + f.glow * .84) * sub.show; shapes[f.name]();
+      if (f.glow > .05) {
+        g.globalAlpha = f.glow * sub.show; g.strokeStyle = '#ff9a75'; g.lineWidth = 2; g.lineCap = 'butt'; g.beginPath();
+        for (const [p, q] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { g.moveTo(-36 * p + 12 * p, -36 * q); g.lineTo(-36 * p, -36 * q); g.lineTo(-36 * p, -36 * q + 12 * q); }
+        g.stroke(); g.font = '500 13px "Schibsted Grotesk",sans-serif';
+        const text = `${f.name} ${Math.round(f.conf * f.glow * 100)}%`, tw = g.measureText(text).width + 12, left = Math.max(6 - fx, Math.min(-37, W - 10 - tw - fx));
+        g.fillStyle = '#ff9a75'; g.fillRect(left, -60, tw, 20); g.fillStyle = '#06212b'; g.fillText(text, left + 6, -45);
+      }
+      g.restore();
+    }
+    g.save(); g.translate(x, y); g.rotate(Math.sin(t * .9) * .03);
+    g.fillStyle = '#0a2f3a'; g.fillRect(-34, 13, 74, 8); g.fillRect(-20, -27, 26, 13); g.fillRect(-4, -38, 4, 12); g.fillRect(-12, -38, 12, 4);
+    g.fillStyle = '#ff7a4d'; g.beginPath(); g.roundRect(-56, -17, 104, 32, 16); g.fill();
+    g.fillStyle = '#d95a31'; g.beginPath(); g.roundRect(-56, 1, 104, 14, [0, 0, 14, 14]); g.fill();
+    g.fillStyle = '#06212b'; for (const px of [-14, 6, 26]) { g.beginPath(); g.arc(px, -4, 5, 0, 7); g.fill(); }
+    g.fillStyle = '#fff3cf'; g.beginPath(); g.arc(-47, -1, 11, 0, 7); g.fill();
+    g.fillStyle = '#06212b'; g.beginPath(); g.arc(-47 + Math.cos(sub.a) * 4, -1 + Math.sin(sub.a) * 4, 5, 0, 7); g.fill();
+    g.fillStyle = '#bfe0e2'; g.fillRect(47, -3, 9, 5); g.beginPath(); g.ellipse(58, 0, 3, Math.abs(Math.sin(t * 16)) * 14 + 3, 0, 0, 7); g.fill();
+    g.restore();
+    if (dt && Math.random() < .1) bubbles.push({ x: x + 62, y, r: rand(1.5, 5), p: rand(0, 6) });
+    g.strokeStyle = '#d9f3f3'; g.lineWidth = 1.2; g.globalAlpha = .55 * sub.show;
+    for (let i = bubbles.length; i--;) { const b = bubbles[i]; b.y -= dt * 80; b.x += dt * 14 + Math.sin(t * 4 + b.p) * .4; if (b.y < -10) { bubbles.splice(i, 1); continue; } g.beginPath(); g.arc(b.x, b.y, b.r, 0, 7); g.stroke(); }
+    g.globalAlpha = 1;
+  };
+
   /* ---------- Loop ---------- */
   const progress = () => {
     const y = clamp(scrollY + H * .6 - lineTop, 0, lineH);
@@ -128,13 +181,14 @@
     if (scrollY < heroH) {
       drawSurface(clockT, dt);
       $('.city').style.transform = `translateY(${(scrollY * .12).toFixed(1)}px)`;
-      if (mouse.on) photo.style.transform = `perspective(700px) rotateY(${((mouse.x / W - .5) * 10).toFixed(1)}deg) rotateX(${((.5 - mouse.y / H) * 8).toFixed(1)}deg)`;
+      // Only the rings move: tilting the photo itself would soften it.
+      if (mouse.on) { photo.style.setProperty('--rx', `${((mouse.x / W - .5) * 18).toFixed(1)}px`); photo.style.setProperty('--ry', `${((mouse.y / H - .5) * 14).toFixed(1)}px`); }
     }
-    drawFlow(clockT, dt); progress();
+    drawFlow(clockT, dt); drawSub(clockT, dt); progress();
     id = requestAnimationFrame(tick);
   };
   const button = $('#motion');
-  const rest = () => { born = clockT - 9; boat.style.transform = ''; drawFlow(clockT, 0); progress(); };
+  const rest = () => { born = clockT - 9; boat.style.transform = ''; drawFlow(clockT, 0); drawSub(clockT, 0); progress(); };
   const apply = () => {
     button.textContent = still() ? 'Play motion' : 'Pause motion';
     cancelAnimationFrame(id);
@@ -143,7 +197,7 @@
   button.onclick = () => { root.classList.toggle('still'); apply(); };
   document.addEventListener('visibilitychange', () => { cancelAnimationFrame(id); if (!document.hidden && !still()) { last = performance.now(); id = requestAnimationFrame(tick); } });
   measure(); apply();
-  addEventListener('scroll', () => { if (still()) { drawFlow(clockT, 0); progress(); } }, { passive: true });
+  addEventListener('scroll', () => { if (still()) { drawFlow(clockT, 0); drawSub(clockT, 0); progress(); } }, { passive: true });
   new ResizeObserver(() => { measure(); if (still()) rest(); }).observe(document.body);
   addEventListener('resize', measure);
 

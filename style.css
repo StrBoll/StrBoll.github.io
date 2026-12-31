@@ -27,7 +27,7 @@ nav a:hover{text-decoration:underline}
 .links{display:flex;flex-wrap:wrap;column-gap:26px}
 .intro{width:100%;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center;padding-block:clamp(20px,4vh,52px) 24px}
 .intro p{font-size:19px;max-width:36em;margin-top:22px}
-.intro img{display:block;width:100%;max-width:350px;height:auto;aspect-ratio:1;border-radius:50%;justify-self:end;box-shadow:0 0 0 18px #ffffff66,0 0 0 44px #ffffff38}
+.intro img{display:block;width:100%;max-width:350px;height:auto;aspect-ratio:1;border-radius:50%;justify-self:end;box-shadow:calc(var(--rx,0px)*.4) calc(var(--ry,0px)*.4) 0 18px #ffffff66,var(--rx,0px) var(--ry,0px) 0 44px #ffffff38}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border:1.5px solid currentColor;border-radius:8px;font-size:16px;font-weight:500;text-decoration:none}
 .btn:hover{background:#ffffff40}
@@ -120,7 +120,6 @@ html:not(.still)[data-sky=storm] .rain{animation:rain .55s linear infinite}
 @keyframes rain{to{transform:translate(-46px,240px)}}
 .hero>nav,.hero>.intro{position:relative;z-index:1}
 .line article::before{transition:background .4s,border-color .4s,box-shadow .4s}.line article.hit::before{background:var(--hot);border-color:var(--hot);box-shadow:0 0 0 6px #ff7a4d33}
-.intro img{transition:transform .25s ease-out}
 .js:not(.still) .rise{opacity:0;transform:translateY(34px)}
 .js:not(.still) .rise.in{opacity:1;transform:none;transition:opacity .7s,transform .9s cubic-bezier(.2,.8,.2,1)}
 .demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px 56px;margin-top:20px;padding:clamp(24px,3vw,40px);background:#051a23;border-radius:14px}
@@ -336,3 +335,6 @@ html:not(.still) .glint i{animation:glint 2.6s ease-in-out infinite alternate}ht
   #sun span{top:auto;bottom:calc(100% + 14px);left:-12px;padding:3px 8px}#sun.flip span{left:auto;right:-12px}
   #stages li{font-size:0;padding-top:52px}#stages .here{font-size:14px;white-space:nowrap}#stages .here{display:grid;justify-content:center}#stages li{padding-top:30px;min-height:52px}
 }
+
+.hint{color:#ffb79c}@media(max-width:1300px),(hover:none){.hint{display:none}}
+html:not(.still) .flag{animation:flag 1.3s ease-in-out infinite alternate}.flag{transform-origin:281px 70px}@keyframes flag{from{transform:skewY(-5deg) scaleX(.94)}to{transform:skewY(6deg)}}
