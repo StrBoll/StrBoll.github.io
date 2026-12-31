@@ -2,24 +2,24 @@
 {
   const ge = ['GE Appliances', 'ge'], icode = ['iCode', 'icode'], knead = ['Knead Investing', 'knead'],
     tbmh = ['Tampa Bay Mental Health', 'tbmh'], mil = ['UF Machine Intelligence Laboratory', 'mil'],
-    research = ['AI investment research automation', 'research'], claims = ['Claims lifecycle tracker', 'claims'],
+    research = ['AI investment research automation', 'research'], claims = ['Claims lifecycle tracker', 'claims'], site = ['Tampa Bay Mental Health website', 'tbmhsite'],
     atlas = ['Atlas', 'atlas'], derm = ['OpenDermatology', 'derm'], chain = ['Blockchain voting', 'chain'],
     guy = ['El Indio chatbot', 'guy'];
   const skills = {
     Languages: {
       Python: [research, atlas, derm, guy], SQL: [tbmh, claims, derm, chain], 'C#': [tbmh, claims],
-      'C++': [mil, derm, chain], Java: [ge, icode], TypeScript: [claims], Lua: [icode]
+      'C++': [mil, derm, chain], Java: [ge, icode], TypeScript: [site, claims], Lua: [icode]
     },
     Frameworks: {
-      React: [knead, tbmh, claims, atlas, derm, chain], 'ASP.NET Core': [claims],
-      'Spring Boot': [ge], 'Node.js': [knead], FastAPI: [atlas], xUnit: [claims]
+      React: [knead, tbmh, site, claims, atlas, derm, chain], 'ASP.NET Core': [claims],
+      'Spring Boot': [ge], 'Node.js': [knead], FastAPI: [atlas], xUnit: [claims], Tailwind: [site]
     },
     'Cloud and data': {
       AWS: [ge, tbmh, claims], PostgreSQL: [claims, derm, chain], Redis: [knead], Docker: [claims],
       Jenkins: [ge], 'GitHub Actions': [claims], 'REST APIs': [ge, knead, research, claims]
     },
     'AI and vision': {
-      'Claude API': [research], MCP: [research], n8n: [research], PyTorch: [atlas],
+      'Claude API': [research], MCP: [research], n8n: [research], PyTorch: [atlas], ONNX: [derm],
       TensorFlow: [guy], YOLO: [mil], OpenCV: [derm], ROS: [mil]
     }
   };

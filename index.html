@@ -103,15 +103,36 @@
     <article id="ge">
       <div class="who"><h3>GE Appliances</h3><p>Cloud Engineer Intern<br>Louisville, KY<br>Aug 2025 to Dec 2025</p></div>
       <div class="what">
-        <p>Built the cloud side of GE’s connected kitchen. My Java and Spring Boot work integrated 10+ API endpoints and helped secure partnerships with Instacart and Taste of Home. It includes Scan-to-List, which lets people scan a barcode at the fridge and add the item to a shared shopping list. The software now runs in GE smart refrigerators you can buy.</p>
+        <p>Built the cloud side of GE’s connected kitchen. My Java and Spring Boot work integrated 10+ API endpoints and helped secure partnerships with Instacart and Taste of Home. The software now runs in GE smart refrigerators you can buy.</p>
         <p>I also owned a GitHub Enterprise migration from start to finish for a 7-person cloud team, and maintained its Jenkins CI/CD pipelines.</p>
+        <div class="ship">
+          <h4>What shipped</h4>
+          <p>Both features are in the <a href="https://www.geappliances.com/profile-4-door-kitchen-assistant-refrigerator">GE Profile 4-Door Refrigerator with Kitchen Assistant</a>, shown at CES 2026. Engadget said it “feels like it was designed around real problems.”</p>
+          <div class="vids">
+            <div>
+              <button type="button" class="vid" data-v="GKy_RAe1zVw" data-t="Scan-to-List"></button>
+              <h5>Scan-to-List</h5>
+              <p>Scan a barcode at the fridge and the item joins a shared shopping list. GE’s database holds over 4 million codes, and the list syncs to Instacart for delivery.</p>
+            </div>
+            <div>
+              <button type="button" class="vid" data-v="R8Qp-vRNOF8" data-t="Recipe App Integration"></button>
+              <h5>Recipes with Taste of Home</h5>
+              <p>Find and save recipes, then add their ingredients to the same list. GE names Taste of Home as a <a href="https://products.geappliances.com/appliance/gea-support-search-content?contentId=000065906">trusted recipe partner</a>.</p>
+            </div>
+          </div>
+          <p class="meta">Official videos from GE Profile. They play from YouTube.</p>
+        </div>
         <div class="fridge">
           <p id="fridgelabel">Try Scan-to-List. This is a small recreation: pick something you’re running low on.</p>
           <div class="shelf" role="group" aria-labelledby="fridgelabel"></div>
           <div class="phone"><b>Shopping list</b><ul id="list" aria-live="polite"><li class="none">Nothing yet</li></ul></div>
         </div>
       </div>
-      <p class="fig"><b>70+</b> repositories migrated in 11+ weeks, across dozens of AWS services</p>
+      <div class="figs">
+        <p class="fig"><b>70+</b> repositories migrated in 11+ weeks, across dozens of AWS services</p>
+        <p class="fig"><b>10+</b> API endpoints integrated</p>
+        <p class="fig"><b>2</b> partnerships supported: Instacart and Taste of Home</p>
+      </div>
     </article>
 
     <article id="icode">
@@ -119,7 +140,10 @@
       <div class="what">
         <p>I teach Java and Lua through projects students care about, such as Minecraft and Roblox games. Most students return for a second course, and more than 10% take four or more classes in a row.</p>
       </div>
-      <p class="fig"><b>150+</b> students taught</p>
+      <div class="figs">
+        <p class="fig"><b>150+</b> students taught</p>
+        <p class="fig"><b>10%+</b> take four or more classes in a row</p>
+      </div>
     </article>
 
     <article id="knead">
@@ -128,15 +152,21 @@
         <p>Led a 6-person cross-functional team building BlueJai, a platform for investment research, backtesting and trade simulation. I built React interfaces and Node.js services for research, trading and authentication.</p>
         <p>For security, I set up 15-minute JWT access tokens with automatic Auth0 renewal and Redis token caching.</p>
       </div>
-      <p class="fig"><b>20+</b> APIs integrated</p>
+      <div class="figs">
+        <p class="fig"><b>20+</b> APIs integrated</p>
+        <p class="fig"><b>60%</b> faster data retrieval with Redis caching</p>
+      </div>
     </article>
 
     <article id="tbmh">
       <div class="who"><h3>Tampa Bay Mental Health</h3><p>Software Engineer Intern<br>Tampa, FL<br>Apr 2024 to Jul 2024</p></div>
       <div class="what">
-        <p>Redesigned how a mental health practice takes on and schedules clients, using React, C#/.NET and SQL. I also moved confidential patient records to AWS database services while maintaining data integrity and access controls.</p>
+        <p>Redesigned how a mental health practice takes on and schedules clients, using React, C#/.NET and SQL. I also moved confidential patient records to AWS database services while maintaining data integrity and access controls. I also built the practice’s <a href="#tbmhsite">public website</a>.</p>
       </div>
-      <p class="fig"><b>28</b> new clients in 2026 through the intake system</p>
+      <div class="figs">
+        <p class="fig"><b>28</b> new clients in 2026 through the intake system</p>
+        <p class="fig"><b>$110K+</b> in five-year value from those clients. The owner estimates $110,000 to $145,000.</p>
+      </div>
     </article>
 
     <article id="mil">
@@ -145,7 +175,10 @@
         <p>Automated the classification of 900+ underwater images for a ROS-based autonomous submarine, using YOLO and C++. Work that took over a week, including verification, now takes under a day.</p>
         <p class="hint">Point at the fish swimming behind this page and you’ll see the same idea at work. Click one to catch it.</p>
       </div>
-      <p class="fig"><b>85%</b> less processing time</p>
+      <div class="figs">
+        <p class="fig"><b>85%</b> less processing time</p>
+        <p class="fig"><b>900+</b> underwater images classified</p>
+      </div>
     </article>
   </div>
 </section>
@@ -173,6 +206,16 @@
         <p class="tech">React, TypeScript, ASP.NET Core, PostgreSQL, AWS SQS, Docker</p>
       </article>
     </div>
+    <article class="site" id="tbmhsite">
+      <a class="shot" href="https://tampabaymentalhealth.net/" tabindex="-1" aria-hidden="true"><span><i></i><i></i><i></i> tampabaymentalhealth.net</span><img src="tbmh.jpg" width="1100" height="602" loading="lazy" alt=""></a>
+      <div>
+        <h3><a href="https://tampabaymentalhealth.net/">Tampa Bay Mental Health website</a></h3>
+        <p class="meta">Live client website</p>
+        <p>I designed, built and hosted this practice’s website. Patients can meet the team, read about treatments such as TMS, find an office, book an appointment and pay online.</p>
+        <p>Behind the scenes, I set up hosting and HTTPS, and connected the email and payment services.</p>
+        <p class="tech">TypeScript, React, Vite, React Router, React Hook Form, Zod, Tailwind CSS</p>
+      </div>
+    </article>
     <article class="demo" id="chain">
       <div>
         <h3>Blockchain voting</h3>
@@ -190,6 +233,22 @@
         <ol id="blocks"></ol>
       </div>
     </article>
+    <article class="demo" id="derm">
+      <div>
+        <h3><a href="https://github.com/StrBoll/OpenDermatology">OpenDermatology</a></h3>
+        <p class="meta">Team project, 2024</p>
+        <p>A trained model sorts photos of skin lesions into seven types. In the full app, a C++ service prepares and stores the images. Here, the same model runs in your browser.</p>
+        <p class="tech">C++, OpenCV, Python, ONNX, React, PostgreSQL</p>
+        <p class="note"><b>For demonstration only, not medical advice.</b> On 167 test images, the right answer was its first choice 35% of the time and in its top three 67% of the time. It misses most melanomas. If a spot worries you, see a doctor.</p>
+      </div>
+      <div class="scope">
+        <p id="dermlabel">Pick a sample. The first one downloads the model, about 16 MB.</p>
+        <div class="samples" role="group" aria-labelledby="dermlabel"></div>
+        <div class="look"><div class="view"><img id="dimg" alt="" hidden><canvas id="heat" width="7" height="7" aria-hidden="true"></canvas></div><div id="dout" aria-live="polite"><p class="meta">The model’s top three guesses will show here.</p></div></div>
+        <button type="button" id="why" disabled>Show what it looked at</button>
+        <p class="meta">Images: ISIC Archive, CC-0.</p>
+      </div>
+    </article>
     <article class="demo" id="guy">
       <div>
         <h3><a href="https://github.com/StrBoll/El_Indio_NLP">Guy, the El Indio chatbot</a></h3>
@@ -205,18 +264,12 @@
         <p id="sure" class="meta">The bars show how strongly the network leans toward each of its 64 topics.</p>
       </div>
     </article>
-    <div class="grid">
+    <div class="grid one">
       <article id="atlas">
         <h3><a href="https://github.com/StrBoll/IBM-Hackathon">Atlas</a></h3>
         <p class="meta">IBM Hackathon winner, UF x AI Days 2024</p>
         <p>Predicts how hospital demand shifts in the weeks after a hurricane, and maps storm forecasts beside it, so resources can go where they’re needed. Built by a team of four.</p>
         <p class="tech">PyTorch, FastAPI, React, IBM watsonx</p>
-      </article>
-      <article id="derm">
-        <h3><a href="https://github.com/StrBoll/OpenDermatology">OpenDermatology</a></h3>
-        <p class="meta">Team project, 2024</p>
-        <p>Upload a photo of a skin lesion and a trained model sorts it into one of seven types. A C++ service prepares and stores the images.</p>
-        <p class="tech">C++, OpenCV, Python, ONNX, React, PostgreSQL</p>
       </article>
     </div>
   </div>

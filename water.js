@@ -20,13 +20,13 @@
 
   /* ---------- Page pieces ---------- */
   $('.scan').innerHTML = Array.from({ length: 50 }, (_, i) => `<i style="--n:${(i * 7) % 25}"></i>`).join('');
-  const risers = $$('main h2, .line article > *, .lead article, .demo, .grid article, dl div, .edu > div, footer .wrap');
+  const risers = $$('main h2, .line article > *, .lead article, .demo, .site, .grid article, dl div, .edu > div, footer .wrap');
   risers.forEach(e => e.classList.add('rise'));
   const count = b => {
-    const m = b.textContent.match(/^([\d.]+)(.*)$/), end = +m[1], dp = (m[1].split('.')[1] || '').length, t0 = performance.now();
+    const m = b.textContent.match(/^(\$?)([\d.]+)(.*)$/), end = +m[2], dp = (m[2].split('.')[1] || '').length, t0 = performance.now();
     const step = t => {
       const p = clamp((t - t0) / 1100, 0, 1);
-      b.textContent = (end * (1 - (1 - p) ** 3)).toFixed(dp) + m[2];
+      b.textContent = m[1] + (end * (1 - (1 - p) ** 3)).toFixed(dp) + m[3];
       if (p < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);

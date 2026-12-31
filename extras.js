@@ -40,6 +40,98 @@
     shelf.append(b);
   }
 
+  /* ---------- GE videos: only the still loads until someone presses play ---------- */
+  document.querySelectorAll('.vid').forEach(b => {
+    const { v, t } = b.dataset;
+    b.setAttribute('aria-label', `Play GE Profile’s ${t} video`);
+    b.innerHTML = `<img src="https://i.ytimg.com/vi/${v}/hqdefault.jpg" alt="" loading="lazy"><i></i>`;
+    b.onclick = () => {
+      const f = make('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${v}?autoplay=1&rel=0`;
+      f.title = `${t}, GE Profile`; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      b.replaceWith(f); f.focus();
+    };
+  });
+
+  /* ---------- OpenDermatology: the project's own MobileNet, run with ONNX Runtime ---------- */
+  // Outputs are in alphabetical order of the dataset's class codes.
+  const kinds = ['Actinic keratosis', 'Basal cell carcinoma', 'Benign keratosis', 'Dermatofibroma', 'Melanoma', 'Mole (nevus)', 'Vascular lesion'];
+  const samples = [['nevus', 5], ['basal', 1], ['keratosis', 2], ['vascular', 6], ['melanoma-1', 4], ['melanoma-2', 4]];
+  const ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/', dout = $('#dout'), dimg = $('#dimg'), heat = $('#heat'), why = $('#why');
+  const eye = document.createElement('canvas'); eye.width = eye.height = 224;
+  const see = eye.getContext('2d', { willReadFrequently: true });
+  let model, job = 0, current;
+  const script = () => window.ort ? Promise.resolve() : new Promise((ok, no) => {
+    const s = make('script'); s.src = ORT + 'ort.wasm.min.js'; s.crossOrigin = 'anonymous';
+    s.integrity = 'sha384-6hgW9I+eQKl5CrHLstudPd4L3E2eTYHm+qNKvf4pI+RZnfBJILOHAiaalHV+trgG';
+    s.onload = ok; s.onerror = () => { s.remove(); no(Error('runtime')); }; document.head.append(s);
+  });
+  const loadModel = () => model ??= (async () => {
+    await script();
+    ort.env.wasm.wasmPaths = ORT; ort.env.wasm.numThreads = 1;
+    const r = await fetch('derm/model.onnx'); if (!r.ok) throw Error(r.status);
+    const size = 13878018, reader = r.body.getReader(), all = new Uint8Array(size);
+    let n = 0;
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      all.set(value, n); n += value.length;
+      const bar = dout.querySelector('.load i'); if (bar) bar.style.transform = `scaleX(${n / size})`;
+    }
+    return ort.InferenceSession.create(all);
+  })().catch(e => { model = null; throw e; });
+  const mean = [.485, .456, .406], dev = [.229, .224, .225];
+  const predict = async (s, px, gx = -9, gy = -9) => {
+    const f = new Float32Array(224 * 224 * 3);
+    for (let i = 0; i < 224 * 224; i++) {
+      const hid = Math.abs((i % 224) - gx) < 28 && Math.abs((i / 224 | 0) - gy) < 28;
+      for (let c = 0; c < 3; c++) f[i * 3 + c] = hid ? 0 : (px[i * 4 + c] / 255 - mean[c]) / dev[c];
+    }
+    const out = await s.run({ [s.inputNames[0]]: new ort.Tensor('float32', f, [1, 224, 224, 3]) });
+    return [...out[s.outputNames[0]].data];
+  };
+  const clearHeat = () => heat.getContext('2d').clearRect(0, 0, 7, 7);
+  const examine = async (name, truth, btn) => {
+    const mine = ++job;
+    document.querySelectorAll('.samples button').forEach(b => b.setAttribute('aria-pressed', b === btn));
+    dimg.src = `derm/${name}.jpg`; dimg.alt = 'Close-up photo of the chosen skin lesion'; dimg.hidden = false; clearHeat(); why.disabled = true;
+    const wait = make('p', 'Loading the model…'), bar = make('div', '', 'load'); bar.append(make('i')); dout.replaceChildren(wait, bar);
+    try {
+      const s = await loadModel(); await dimg.decode();
+      if (mine !== job) return;
+      see.imageSmoothingQuality = 'high'; see.drawImage(dimg, 0, 0, 224, 224);
+      const px = see.getImageData(0, 0, 224, 224).data, p = await predict(s, px);
+      if (mine !== job) return;
+      const top = p.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, 3), right = top[0][1] === truth;
+      dout.replaceChildren(...top.map(([v, i]) => {
+        const row = make('div', '', 'guess' + (i === truth ? ' yes' : '')), b = make('i'); b.style.width = v * 100 + '%';
+        row.append(make('span', kinds[i]), make('span', Math.round(v * 100) + '%'), b); return row;
+      }), make('p', right ? `Correct. The diagnosis was ${kinds[truth].toLowerCase()}.` : `Wrong. The diagnosis was ${kinds[truth].toLowerCase()}.`, right ? '' : 'miss'));
+      current = { s, px, cls: top[0][1], base: top[0][0] }; why.disabled = false;
+    } catch { if (mine === job) dout.replaceChildren(make('p', 'The model couldn’t load. Check your connection and pick a sample again.')); }
+  };
+  samples.forEach(([name, truth], i) => {
+    const b = make('button'); b.type = 'button'; b.setAttribute('aria-label', `Sample ${i + 1}`); b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = `<img src="derm/${name}.jpg" alt="" loading="lazy">`; b.onclick = () => examine(name, truth, b); $('.samples').append(b);
+  });
+  // Cover one patch at a time. The more the guess drops, the more that patch mattered.
+  why.onclick = async () => {
+    const mine = job, { s, px, cls, base } = current, drop = [], h = heat.getContext('2d');
+    why.disabled = true; clearHeat();
+    for (let n = 0; n < 49; n++) {
+      const p = await predict(s, px, (n % 7) * 32 + 16, (n / 7 | 0) * 32 + 16);
+      if (mine !== job) return;
+      drop.push(Math.max(0, base - p[cls]));
+      const max = Math.max(...drop, .02);
+      h.clearRect(0, 0, 7, 7);
+      drop.forEach((d, k) => { h.fillStyle = `rgba(255,96,40,${.85 * d / max})`; h.fillRect(k % 7, k / 7 | 0, 1, 1); });
+      why.textContent = `Checking patch ${n + 1} of 49`;
+      await new Promise(r => setTimeout(r));
+    }
+    why.textContent = 'Show what it looked at'; why.disabled = false;
+    if (!dout.querySelector('.heatnote')) dout.append(make('p', 'Orange marks the areas that mattered most to its first choice.', 'meta heatnote'));
+  };
+
   /* ---------- Guy: the trained network from the El_Indio_NLP repo ---------- */
   const talk = $('#talk'), net = $('.net');
   net.innerHTML = '<i></i>'.repeat(64);
@@ -152,7 +244,7 @@
     ['Tampa Bay Mental Health', 'Experience', go('tbmh')], ['UF Machine Intelligence Laboratory', 'Experience', go('mil')],
     ['AI investment research automation', 'Project', go('research')], ['Claims lifecycle tracker', 'Project', go('claims')],
     ['Blockchain voting', 'Project', go('chain')], ['Guy, the El Indio chatbot', 'Project', go('guy')],
-    ['Atlas', 'Project', go('atlas')], ['OpenDermatology', 'Project', go('derm')],
+    ['Atlas', 'Project', go('atlas')], ['OpenDermatology', 'Project', go('derm')], ['Tampa Bay Mental Health website', 'Project', go('tbmhsite')],
     ['Sunrise', 'Sky', sky('dawn')], ['Midday', 'Sky', sky('day')], ['Sunset', 'Sky', sky('dusk')], ['Night', 'Sky', sky('night')], ['Storm', 'Sky', sky('storm')],
     ['Turn sound on or off', 'Action', sound], ['Pause or play motion', 'Action', () => $('#motion').click()]
   ];

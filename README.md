@@ -7,4 +7,5 @@ My portfolio site, live at https://strboll.github.io/. Plain HTML, CSS and JavaS
 - `water.js`: the sky, waves, fishing line, fish, submarine and block miner
 - `extras.js`: fridge scanner, chatbot, search menu, catch log and sound
 - `guy.json`: the El Indio chatbot’s trained weights, converted from IndioNLP.h5
+- `derm/`: the OpenDermatology model and CC-0 sample images from the ISIC Archive (ISIC_0000017, 0011752, 0001123, 0011638, 0000029, 0000035)
 - `Phillip-Boll-Resume.pdf`: the resume the buttons open
