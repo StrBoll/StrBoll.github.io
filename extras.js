@@ -41,6 +41,10 @@
   }
 
   /* ---------- GE videos: only the still loads until someone presses play ---------- */
+  const player = $('#player');
+  $('#pclose').onclick = () => player.close();
+  player.onclick = e => { if (e.target === player) player.close(); };
+  player.addEventListener('close', () => $('#pbox').replaceChildren()); // removing the frame stops the video
   document.querySelectorAll('.vid').forEach(b => {
     const { v, t } = b.dataset;
     b.setAttribute('aria-label', `Play GE Profile’s ${t} video`);
@@ -50,7 +54,13 @@
       f.src = `https://www.youtube-nocookie.com/embed/${v}?autoplay=1&rel=0`;
       f.title = `${t}, GE Profile`; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
       f.referrerPolicy = 'strict-origin-when-cross-origin';
-      b.replaceWith(f); f.focus();
+      $('#ptitle').textContent = `${t}, GE Profile`;
+      $('#pbox').replaceChildren(f);
+      // Grow out of the thumbnail that was pressed.
+      const r = b.getBoundingClientRect();
+      player.style.setProperty('--x', `${r.left + r.width / 2 - innerWidth / 2}px`);
+      player.style.setProperty('--y', `${r.top + r.height / 2 - innerHeight / 2}px`);
+      player.showModal();
     };
   });
 

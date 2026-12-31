@@ -266,3 +266,12 @@ html:not(.still) .shot:hover{transform:translateY(-8px) rotate(-.6deg)}
 .grid.one{grid-template-columns:minmax(0,680px)}
 @media(max-width:900px){.site{grid-template-columns:minmax(0,1fr)}.line .figs{grid-column:2;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
 @media(max-width:760px){.line .figs{grid-column:1}.vids{grid-template-columns:minmax(0,1fr)}.samples{grid-template-columns:repeat(3,minmax(0,1fr))}.look{grid-template-columns:minmax(0,1fr)}.view{max-width:260px;width:100%}.grid.one{grid-template-columns:minmax(0,1fr)}}
+/* Large video player */
+#player{width:min(1120px,calc(100vw - 32px),calc((100dvh - 120px)*16/9));max-width:none;max-height:none;margin:auto;padding:0;border:0;border-radius:14px;overflow:hidden;background:#06212b;color:var(--foam);box-shadow:0 30px 120px #000c}
+#player::backdrop{background:#03131ae0}
+.ptop{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 8px 8px 18px}
+#pbox{aspect-ratio:16/9;background:#000}#pbox iframe{display:block;width:100%;height:100%;border:0}
+html:not(.still) #player[open]{animation:zoom .4s cubic-bezier(.2,.8,.2,1)}
+html:not(.still) #player[open]::backdrop{animation:dim .4s}
+@keyframes zoom{from{transform:translate(var(--x),var(--y)) scale(.22);opacity:.3}}
+@keyframes dim{from{opacity:0}}
