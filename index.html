@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Phillip Boll | Software Engineer</title>
-<meta name="description" content="Phillip Boll is a software engineer in Tampa, Florida: cloud software for GE smart refrigerators, fintech co-founder and CTO, and computer science at the University of Florida.">
+<meta name="description" content="Phillip Boll is a software engineer in Tampa, Florida: cloud software for GE smart refrigerators, investing startup co-founder and CTO, and computer science at the University of Florida.">
 <link rel="canonical" href="https://strboll.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://strboll.github.io/">
@@ -34,7 +34,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<canvas id="water" aria-hidden="true"></canvas>
+<canvas id="flow" aria-hidden="true"></canvas>
 
 <header class="hero">
   <nav class="wrap" aria-label="Main">
@@ -42,6 +42,7 @@
     <div class="links">
       <a href="#experience">Experience</a>
       <a href="#projects">Projects</a>
+      <a href="#business">Business</a>
       <a href="#skills">Skills</a>
       <a href="#education">Education</a>
       <a href="#contact">Contact</a>
@@ -55,8 +56,8 @@
 
   <div class="wrap intro">
     <div>
-      <h1>I’m Phillip, a software engineer in Tampa.</h1>
-      <p>I’ve shipped cloud software for GE smart refrigerators, co-founded a fintech startup and led its engineering as CTO, and taught more than 150 students to code. I finish my computer science degree at the University of Florida in spring 2027.</p>
+      <h1>Hi, I’m Phillip. I build software and the businesses around it.</h1>
+      <p>I’m a software engineer in Tampa. I’ve shipped cloud software for GE smart refrigerators, co-founded an investing startup and led its engineering as CTO, and taught more than 150 students to code. I finish my computer science degree at the University of Florida in spring 2027.</p>
       <p class="actions">
         <a class="btn solid" href="Phillip-Boll-Resume.pdf">Resume (PDF)</a>
         <a class="btn" href="mailto:phillipboll107@gmail.com">Email me</a>
@@ -72,17 +73,15 @@
   <div class="sea">
     <button type="button" id="sun"><span id="clock">Time in Tampa</span><i></i></button>
     <svg class="far" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34C180 16 300 48 500 32S860 14 1040 32s260 16 400 0V90H0Z"/></svg>
-    <svg class="leap" viewBox="0 0 120 50" aria-hidden="true"><path d="M8 26Q34 4 84 20L112 6Q104 25 113 44L84 31Q36 46 8 26Z" fill="#dfeeee"/><path d="M8 26Q34 4 84 20L112 6Q106 20 106 25 50 18 8 26Z" fill="#5c8f9c"/><circle cx="24" cy="22" r="2.6" fill="#0c2b36"/></svg>
     <div class="wrap">
       <svg class="boat" aria-hidden="true" viewBox="0 0 330 190">
-        <path class="drop" d="M12 190V34" stroke="var(--rod)" stroke-width="1.5" fill="none"/>
-        <path d="M12 34Q60 38 146 96" stroke="var(--rod)" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <!-- angler -->
+        <!-- skipper, one hand on the tiller -->
         <path d="M172 128c-4-26 0-44 14-46 15-1 21 16 20 46Z" fill="#ff7a4d"/>
         <path d="M190 128c5-15 4-34-2-45 14 1 19 17 18 45Z" fill="#d95a31"/>
-        <path d="M182 92Q164 106 146 97" stroke="#ff7a4d" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <path d="M190 94Q206 112 232 108" stroke="#ff7a4d" stroke-width="9" fill="none" stroke-linecap="round"/>
         <circle cx="185" cy="69" r="11" fill="#c98f6c"/>
         <path d="M172 67q2-14 14-14t12 13Z" fill="var(--cap)"/><path d="M174 67h-11" stroke="var(--rod)" stroke-width="4" stroke-linecap="round"/>
+        <path d="M232 108 300 104" stroke="var(--rod)" stroke-width="4" stroke-linecap="round"/>
         <!-- skiff -->
         <path d="M296 102h16v34h-12Z" fill="var(--cap)"/>
         <path d="M104 122Q200 134 304 122L292 164H146Q118 156 104 122Z" fill="#f7fbfb"/>
@@ -97,7 +96,7 @@
 <main id="main">
 <section class="d1" id="experience">
   <div class="wrap line">
-    <svg id="rig" aria-hidden="true"><defs><linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-86" y2="-84"><stop stop-color="var(--rod)"/><stop offset="1" stop-color="#e9f6f6"/></linearGradient></defs><path id="cord" fill="none" stroke="url(#lg)" stroke-width="1.6"/><g id="lure"><path d="M0-13C8-6 8 8 0 17-8 8-8-6 0-13Z" fill="#ff7a4d"/><path d="M0-13C8-6 8 8 0 17Z" fill="#fff"/><circle cy="-4" r="2.4" fill="#06212b"/><path d="M0 17v9a6 6 0 0 1-12 0" fill="none" stroke="#e9f6f6" stroke-width="2" stroke-linecap="round"/></g></svg>
+    <div class="track" aria-hidden="true"><i></i></div>
     <h2>Experience</h2>
 
     <article id="ge">
@@ -135,10 +134,37 @@
       </div>
     </article>
 
+    <article id="knead">
+      <div class="who"><h3>Knead Investing</h3><p>Co-founder and CTO<br>Naples, FL<br>Sep 2024 to Feb 2026</p></div>
+      <div class="what">
+        <p>I co-founded Knead and ran its engineering. We built BlueJai, a platform where investors can research stocks, backtest ideas and simulate trades.</p>
+        <h4>Leading the team</h4>
+        <p>I led a cross-functional team of six. I turned what stakeholders needed into a build plan, ran sprint planning, coordinated releases and mentored our interns.</p>
+        <h4>Working with Alpaca</h4>
+        <p>I helped establish our relationship with <a href="https://alpaca.markets/">Alpaca Markets</a>, a brokerage that lets other companies build on its trading APIs. Then I helped connect those APIs to our platform.</p>
+        <h4>Building the trading engine</h4>
+        <p>I developed it in Node.js, using WebSocket and REST connections to stream live prices and place trades. Redis caching sped up data retrieval, and short-lived tokens with multi-factor sign-in protected accounts.</p>
+        <div class="desk">
+          <p id="desklabel">Try a practice trade. This is a small recreation with made-up prices.</p>
+          <div class="quote"><span>Demo stock</span><b id="px">$100.00</b></div>
+          <svg id="tape" viewBox="0 0 400 130" preserveAspectRatio="none" aria-hidden="true"><path class="area"/><path class="trend"/></svg>
+          <div class="order" role="group" aria-labelledby="desklabel"><button type="button" id="buy">Buy 10 shares</button><button type="button" id="sell" disabled>Sell 10 shares</button></div>
+          <ol class="route" aria-hidden="true"><li>Sign-in checked</li><li>Order sent to broker</li><li>Order filled</li></ol>
+          <dl class="book"><div><dt>Cash</dt><dd id="cash">$10,000.00</dd></div><div><dt>Shares</dt><dd id="held">0</dd></div><div><dt>Profit or loss</dt><dd id="gain">$0.00</dd></div></dl>
+          <p class="vh" id="fill" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="figs">
+        <p class="fig"><b>6</b> people led, across functions</p>
+        <p class="fig"><b>20+</b> APIs integrated for research, trading and sign-in</p>
+        <p class="fig"><b>60%</b> faster data retrieval with Redis caching</p>
+      </div>
+    </article>
+
     <article id="icode">
       <div class="who"><h3>iCode School</h3><p>Software Development Instructor<br>Westchase, FL<br>Mar 2025 to present</p></div>
       <div class="what">
-        <p>I teach Java and Lua through projects students care about, such as Minecraft and Roblox games. Most students return for a second course, and more than 10% take four or more classes in a row.</p>
+        <p>I teach Java and Lua through projects students care about, such as Minecraft and Roblox games. Most students return for a second course, and more than 10% take four or more classes in a row. Three parents have asked me for private tutoring.</p>
       </div>
       <div class="figs">
         <p class="fig"><b>150+</b> students taught</p>
@@ -146,17 +172,6 @@
       </div>
     </article>
 
-    <article id="knead">
-      <div class="who"><h3>Knead Investing</h3><p>Co-founder and CTO<br>Naples, FL<br>Sep 2024 to Feb 2026</p></div>
-      <div class="what">
-        <p>Led a 6-person cross-functional team building BlueJai, a platform for investment research, backtesting and trade simulation. I built React interfaces and Node.js services for research, trading and authentication.</p>
-        <p>For security, I set up 15-minute JWT access tokens with automatic Auth0 renewal and Redis token caching.</p>
-      </div>
-      <div class="figs">
-        <p class="fig"><b>20+</b> APIs integrated</p>
-        <p class="fig"><b>60%</b> faster data retrieval with Redis caching</p>
-      </div>
-    </article>
 
     <article id="tbmh">
       <div class="who"><h3>Tampa Bay Mental Health</h3><p>Software Engineer Intern<br>Tampa, FL<br>Apr 2024 to Jul 2024</p></div>
@@ -173,7 +188,6 @@
       <div class="who"><h3>UF Machine Intelligence Laboratory</h3><p>Research Intern<br>Gainesville, FL<br>Sep 2022 to Aug 2024</p></div>
       <div class="what">
         <p>Automated the classification of 900+ underwater images for a ROS-based autonomous submarine, using YOLO and C++. Work that took over a week, including verification, now takes under a day.</p>
-        <p class="hint">Point at the fish swimming behind this page and you’ll see the same idea at work. Click one to catch it.</p>
       </div>
       <div class="figs">
         <p class="fig"><b>85%</b> less processing time</p>
@@ -230,9 +244,9 @@
         <p class="tech">C++, OpenSSL, Drogon, PostgreSQL, React</p>
       </div>
       <div class="mine">
-        <p id="minelabel">Best fish in Tampa Bay? Vote, and your browser will mine a real block.</p>
+        <p id="minelabel">What should the team order for lunch? Vote, and your browser will mine a real block.</p>
         <div class="votes" role="group" aria-labelledby="minelabel">
-          <button type="button">Snook</button><button type="button">Tarpon</button><button type="button">Redfish</button>
+          <button type="button">Tacos</button><button type="button">Pizza</button><button type="button">Cuban sandwiches</button>
         </div>
         <div class="lanes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <p id="mined" aria-live="polite">Each block needs a hash that starts with four zeros.</p>
@@ -281,6 +295,30 @@
   </div>
 </section>
 
+<section id="business">
+  <div class="wrap">
+    <h2>Finance and business</h2>
+    <p class="big">I’m as interested in how a business works as in the software that runs it. That’s why much of my work sits where the two meet.</p>
+    <div class="biz">
+      <div class="ways">
+        <div><h3>Markets</h3><p>I co-founded an investing startup, joined UF Quant Club, and <a href="#research">automated daily stock research</a> for a paying client.</p></div>
+        <div><h3>Partnerships</h3><p>I helped build Knead’s relationship with Alpaca Markets. At GE, my work supported partnerships with Instacart and Taste of Home.</p></div>
+        <div><h3>Results</h3><p>I like software you can measure in time and money. A client’s daily research fell from over 3 hours to under 1. A medical practice gained 28 clients through the intake system I redesigned.</p></div>
+        <div><h3>Study</h3><p>My coursework includes Business Analytics and AI, Engineering Statistics, and programming in Excel.</p></div>
+      </div>
+      <div class="risk">
+        <h3>Why investors spread their money</h3>
+        <p>Each line is one way a year could go. Add more stocks and watch the lines pull together.</p>
+        <canvas id="fan" role="img" aria-label="Sixty simulated one-year results, which bunch closer together as the number of stocks rises"></canvas>
+        <label for="num">Stocks held: <b id="numout">1</b></label>
+        <input type="range" id="num" min="1" max="40" value="1">
+        <p id="swing" aria-live="polite"></p>
+        <p class="meta">A teaching model, not a forecast or advice. It assumes each stock swings 35% a year and moves partly with the others (a correlation of 0.3).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="d3" id="skills">
   <div class="wrap">
     <h2>Skills</h2>
@@ -313,39 +351,29 @@
 </main>
 
 <footer class="d5" id="contact">
-  <div class="wrap">
-    <h2>Let’s talk.</h2>
-    <p><span id="catch"></span>Email is the best way to reach me. If you’d rather talk fishing around Tampa Bay, that works too.</p>
-    <p class="mail"><a href="mailto:phillipboll107@gmail.com">phillipboll107@gmail.com</a></p>
-    <p class="actions">
-      <a class="btn" href="Phillip-Boll-Resume.pdf">Resume (PDF)</a>
-      <a class="btn" href="https://www.linkedin.com/in/phillipboll/">LinkedIn</a>
-      <a class="btn" href="https://github.com/StrBoll">GitHub</a>
-    </p>
+  <div class="wrap close">
+    <div>
+      <h2>Let’s talk.</h2>
+      <p>Tell me about a role, a project or an idea you’re working on. If you’d rather start with fishing around Tampa Bay, that works too.</p>
+      <p class="mail"><a href="mailto:phillipboll107@gmail.com">phillipboll107@gmail.com</a></p>
+      <p class="actions">
+        <a class="btn solid" href="Phillip-Boll-Resume.pdf">Resume (PDF)</a>
+        <a class="btn" href="https://www.linkedin.com/in/phillipboll/">LinkedIn</a>
+        <a class="btn" href="https://github.com/StrBoll">GitHub</a>
+      </p>
+    </div>
+    <figure class="print"><img src="off-the-clock.jpg" width="900" height="975" loading="lazy" alt="Phillip smiling in a wide-brimmed sun hat, holding up a large silver fish beside a pool and palm trees"><figcaption>Me, off the clock.</figcaption></figure>
   </div>
-  <svg class="fish" viewBox="0 0 520 230" aria-hidden="true">
-    <path d="M392 118 498 40Q470 112 502 196Z" fill="#1c6672"/>
-    <path d="M190 52Q250 2 338 62ZM214 176Q240 218 282 178Z" fill="#1c6672"/>
-    <path d="M18 120Q120 32 262 46 360 58 420 116 352 178 240 184 110 186 18 120Z" fill="#2a7f8b"/>
-    <path d="M18 120Q130 142 420 116 352 178 240 184 110 186 18 120Z" fill="#8fc4c6"/>
-    <path d="M128 70Q158 116 130 164" stroke="#0a2f3a" stroke-width="4" fill="none"/>
-    <circle cx="86" cy="100" r="9" fill="#06212b"/><circle cx="83" cy="97" r="3" fill="#fff"/>
-    <circle cx="374" cy="108" r="11" fill="#06212b"/>
-  </svg>
 </footer>
-<div id="log" hidden>
-  <button type="button" id="logbtn" aria-expanded="false" aria-controls="logbody">Catch log <b>0/6</b></button>
-  <div id="logbody" hidden><p>Every kind of fish comes with a fact about me.</p><ul></ul></div>
-</div>
 <div id="toast" role="status"></div>
 <dialog id="player" aria-labelledby="ptitle"><div class="ptop"><b id="ptitle"></b><button type="button" id="pclose">Close</button></div><div id="pbox"></div></dialog>
 <dialog id="menu" aria-label="Search this site">
   <input id="mq" type="text" role="combobox" aria-expanded="true" aria-controls="mlist" aria-label="Search sections, projects and actions" placeholder="Search sections, projects and actions" autocomplete="off">
   <ul id="mlist" role="listbox" aria-label="Results"></ul>
 </dialog>
-<div id="gauge" aria-hidden="true"><b>0 ft</b><i><s></s></i></div>
+<div id="gauge" aria-hidden="true"><i><s></s></i></div>
 <script src="script.js"></script>
-<script src="water.js"></script>
+<script src="motion.js"></script>
 <script src="extras.js"></script>
 </body>
 </html>

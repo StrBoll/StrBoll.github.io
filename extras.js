@@ -1,4 +1,4 @@
-// Demos and extras: fridge scanner, Guy the chatbot, search menu, catch log and sound.
+// Demos and extras: fridge scanner, practice trades, risk lines, skin model, Guy the chatbot, sound and search.
 {
   const $ = s => document.querySelector(s), root = document.documentElement;
   const make = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
@@ -63,6 +63,72 @@
       player.showModal();
     };
   });
+
+  /* ---------- Knead: practice trades on made-up prices ---------- */
+  {
+    const money = v => (v < 0 ? '−' : '') + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const px = $('#px'), buy = $('#buy'), sell = $('#sell'), steps = [...document.querySelectorAll('.route li')], [area, trend] = $('#tape').children;
+    const still = () => root.classList.contains('still');
+    let price = 100, drift = 0, cash = 10000, held = 0, busy = false, seen = false;
+    const past = [];
+    const move = () => { drift = drift * .9 + (Math.random() - .5) * .5; price = Math.max(20, price + drift + (Math.random() - .5) * .9 + (100 - price) * .01); past.push(price); if (past.length > 60) past.shift(); };
+    for (let i = 0; i < 60; i++) move();
+    const show = () => {
+      const lo = Math.min(...past), hi = Math.max(...past), d = past.map((p, i) => `${i ? 'L' : 'M'}${(i / 59 * 400).toFixed(1)} ${(118 - (p - lo) / (hi - lo || 1) * 104).toFixed(1)}`).join('');
+      trend.setAttribute('d', d); area.setAttribute('d', d + 'V130H0Z');
+      const gain = cash + held * price - 10000;
+      px.textContent = money(price); $('#cash').textContent = money(cash); $('#held').textContent = held;
+      $('#gain').textContent = (gain > .004 ? '+' : '') + money(Math.abs(gain) < .005 ? 0 : gain);
+      buy.disabled = busy || cash < price * 10; sell.disabled = busy || held < 10;
+    };
+    const trade = async side => {
+      busy = true; show(); steps.forEach(s => s.className = '');
+      for (const s of steps) { if (!still()) await new Promise(r => setTimeout(r, 380)); s.className = 'done'; }
+      if (still()) for (let i = 0; i < 5; i++) move();
+      const at = Math.round(price * 100) / 100;
+      // The price can rise while an order is on its way, so check again.
+      if (side > 0 && cash < at * 10) { steps[2].textContent = 'Not enough cash'; }
+      else { cash -= side * 10 * at; held += side * 10; steps[2].textContent = `Filled at ${money(at)}`; }
+      $('#fill').textContent = `${side > 0 ? 'Buy' : 'Sell'} order: ${steps[2].textContent}`;
+      busy = false; show(); (side > 0 ? buy : sell).focus({ preventScroll: true });
+    };
+    buy.onclick = () => trade(1); sell.onclick = () => trade(-1);
+    new IntersectionObserver(([v]) => { seen = v.isIntersecting; }).observe($('.desk'));
+    setInterval(() => { if (seen && !document.hidden && !still()) { move(); show(); } }, 700);
+    show();
+  }
+
+  /* ---------- Why investors spread their money ---------- */
+  {
+    const fan = $('#fan'), num = $('#num'), f = fan.getContext('2d'), N = 60, T = 52, vol = .35, together = .3;
+    // Fixed random draws, so moving the slider bends the same sixty years instead of rolling new ones.
+    let seed = 7; const rnd = () => ((seed = seed * 16807 % 2147483647) / 2147483647);
+    const bell = () => Math.sqrt(-2 * Math.log(rnd())) * Math.cos(2 * Math.PI * rnd());
+    const walk = () => { let v = 0; return Array.from({ length: T + 1 }, (_, i) => i ? v += bell() / Math.sqrt(T) : 0); };
+    const years = Array.from({ length: N }, () => [walk(), walk()]);
+    let shown = 1, id = 0;
+    const paint = n => {
+      const w = fan.clientWidth, h = fan.clientHeight, d = Math.min(devicePixelRatio || 1, 2);
+      if (fan.width !== Math.round(w * d)) { fan.width = Math.round(w * d); fan.height = Math.round(h * d); }
+      f.setTransform(d, 0, 0, d, 0, 0); f.clearRect(0, 0, w, h);
+      const y = v => h / 2 - v * h * .5, a = vol * Math.sqrt(together), b = vol * Math.sqrt((1 - together) / n);
+      f.strokeStyle = '#0c2b3640'; f.lineWidth = 1; f.setLineDash([4, 5]); f.beginPath(); f.moveTo(0, h / 2); f.lineTo(w, h / 2); f.stroke(); f.setLineDash([]);
+      f.lineWidth = 1.4;
+      for (const [m, o] of years) {
+        const end = m[T] * a + o[T] * b;
+        f.strokeStyle = end < 0 ? '#d3512699' : '#0f5a6699';
+        f.beginPath(); for (let i = 0; i <= T; i++) f.lineTo(i / T * w, y(m[i] * a + o[i] * b)); f.stroke();
+      }
+      f.fillStyle = '#0c2b36'; f.font = '500 13px "Schibsted Grotesk",sans-serif'; f.fillText('Gain', 8, 18); f.fillText('Loss', 8, h - 10);
+    };
+    const slide = () => { const goal = +num.value; shown += (goal - shown) * (root.classList.contains('still') ? 1 : .18); if (Math.abs(goal - shown) < .02) shown = goal; paint(shown); id = shown === goal ? 0 : requestAnimationFrame(slide); };
+    const update = () => {
+      const n = +num.value, s = vol * Math.sqrt(together + (1 - together) / n);
+      $('#numout').textContent = n; $('#swing').textContent = `Typical yearly swing: about ${Math.round(s * 100)}% up or down.`;
+      if (!id) id = requestAnimationFrame(slide);
+    };
+    num.oninput = update; update(); new ResizeObserver(() => paint(shown)).observe(fan);
+  }
 
   /* ---------- Client website preview ---------- */
   const lap = $('#lap');
@@ -197,30 +263,6 @@
   $('#ask').onsubmit = e => { e.preventDefault(); const v = $('#q').value.trim(); if (v) { $('#q').value = ''; ask(v); } };
   ['Who made you?', 'What are the street tacos?', 'How much is the fish burrito?'].forEach(q => { const b = make('button', q); b.type = 'button'; b.onclick = () => ask(q); $('.asks').append(b); });
 
-  /* ---------- Catch log ---------- */
-  const facts = {
-    Snook: 'I founded UF’s AWS Club and gave cloud computing lectures for two semesters.',
-    Tarpon: 'I was on a winning team at the IBM Hackathon during UF x AI Days 2024.',
-    Redfish: 'I’ve made the Dean’s List three times.',
-    Sheepshead: 'I’m an AWS Certified Cloud Practitioner.',
-    Mullet: 'Three parents of my iCode students have asked me for private tutoring.',
-    Grouper: 'At Knead, caching with Redis made data retrieval 60% faster than querying the database directly.'
-  };
-  const got = new Set(), log = $('#log'), body = $('#logbody'), logbtn = $('#logbtn');
-  const drawLog = () => {
-    logbtn.querySelector('b').textContent = `${got.size}/6`;
-    body.querySelector('ul').replaceChildren(...Object.entries(facts).map(([n, f]) => {
-      const li = make('li', '', got.has(n) ? '' : 'miss'); li.append(make('b', n), got.has(n) ? f : 'Not caught yet'); return li;
-    }));
-  };
-  logbtn.onclick = () => { body.hidden = !body.hidden; logbtn.setAttribute('aria-expanded', !body.hidden); };
-  addEventListener('catch', e => {
-    const n = e.detail, fresh = !got.has(n);
-    got.add(n); log.hidden = false; drawLog(); plop();
-    if (fresh && got.size === 6) toast('You caught all six!', facts[n] + ' Now you know me pretty well. Let’s talk.');
-    else toast(fresh ? `${n} caught` : `Another ${n.toLowerCase()}`, fresh ? facts[n] : 'You already have this one in your log.');
-  });
-
   /* ---------- Sound: surf made from filtered noise, muffled as you go down ---------- */
   let ctx, filter, master, on = false;
   const muffle = () => { if (ctx) filter.frequency.setTargetAtTime(Math.max(140, 1100 - scrollY * .7), ctx.currentTime, .3); };
@@ -245,13 +287,6 @@
     master.gain.setTargetAtTime(on ? .45 : 0, ctx.currentTime, .4);
     $('#sound').setAttribute('aria-pressed', on);
   };
-  const plop = () => {
-    if (!on) return;
-    const o = ctx.createOscillator(), v = ctx.createGain(), t = ctx.currentTime;
-    o.frequency.setValueAtTime(260, t); o.frequency.exponentialRampToValueAtTime(820, t + .13);
-    v.gain.setValueAtTime(.16, t); v.gain.exponentialRampToValueAtTime(.001, t + .18);
-    o.connect(v).connect(ctx.destination); o.start(t); o.stop(t + .2);
-  };
   $('#sound').onclick = sound;
 
   /* ---------- Search menu ---------- */
@@ -259,12 +294,12 @@
   const open = url => () => { location.href = url; };
   const sky = s => () => { scrollTo(0, 0); dispatchEvent(new CustomEvent('sky', { detail: s })); };
   const actions = [
-    ['Experience', 'Section', go('experience')], ['Projects', 'Section', go('projects')], ['Skills', 'Section', go('skills')],
+    ['Experience', 'Section', go('experience')], ['Projects', 'Section', go('projects')], ['Finance and business', 'Section', go('business')], ['Skills', 'Section', go('skills')],
     ['Education', 'Section', go('education')], ['Contact', 'Section', go('contact')],
     ['Open my resume', 'PDF', open('Phillip-Boll-Resume.pdf')],
     ['Copy my email address', 'Action', async () => { try { await navigator.clipboard.writeText('phillipboll107@gmail.com'); toast('Email address copied', 'phillipboll107@gmail.com'); } catch { toast('My email address', 'phillipboll107@gmail.com'); } }],
     ['GitHub', 'Link', open('https://github.com/StrBoll')], ['LinkedIn', 'Link', open('https://www.linkedin.com/in/phillipboll/')],
-    ['GE Appliances', 'Experience', go('ge')], ['iCode School', 'Experience', go('icode')], ['Knead Investing', 'Experience', go('knead')],
+    ['GE Appliances', 'Experience', go('ge')], ['iCode School', 'Experience', go('icode')], ['Knead Investing', 'Experience', go('knead')], ['Alpaca Markets partnership', 'Experience', go('knead')],
     ['Tampa Bay Mental Health', 'Experience', go('tbmh')], ['UF Machine Intelligence Laboratory', 'Experience', go('mil')],
     ['AI investment research automation', 'Project', go('research')], ['Claims lifecycle tracker', 'Project', go('claims')],
     ['Blockchain voting', 'Project', go('chain')], ['Guy, the El Indio chatbot', 'Project', go('guy')],

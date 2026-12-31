@@ -16,7 +16,10 @@
     },
     'Cloud and data': {
       AWS: [ge, tbmh, claims], PostgreSQL: [claims, derm, chain], Redis: [knead], Docker: [claims],
-      Jenkins: [ge], 'GitHub Actions': [claims], 'REST APIs': [ge, knead, research, claims]
+      Jenkins: [ge], 'GitHub Actions': [claims], 'REST APIs': [ge, knead, research, claims], WebSocket: [knead]
+    },
+    'Business and finance': {
+      'Team leadership': [knead], Partnerships: [knead, ge], 'Trading APIs': [knead], 'Investment research': [knead, research], Teaching: [icode]
     },
     'AI and vision': {
       'Claude API': [research], MCP: [research], n8n: [research], PyTorch: [atlas], ONNX: [derm],
